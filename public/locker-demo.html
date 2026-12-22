@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link Locker Checkpoint (Demo Simulator)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container" style="max-width:600px; padding-top:48px;">
+    <div class="card card-highlight">
+      <span class="badge badge-vip">Link Locker Simulator</span>
+      <h2 style="font-size:22px; margin:12px 0 8px;" id="providerTitle">Work.ink / LootLabs Checkpoint</h2>
+      <p class="text-muted">
+        In production, your users will land on your real <strong>Work.ink / LootLabs / Linkvertise</strong> link and return automatically via the anti-bypass callback URL.
+      </p>
+
+      <div class="ad-slot mt-20" style="min-height:110px;">
+        <div class="ad-slot-label">Simulated External Locker Offer</div>
+        <div class="text-muted">Waiting 5 seconds to simulate completing the external ad checkpoint...</div>
+      </div>
+
+      <button class="btn btn-primary btn-lg mt-12" id="btnFinish" disabled>
+        Completing checkpoint (5s)...
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const session = params.get('session') || '';
+    const token = params.get('token') || '';
+    const provider = params.get('provider') || 'Work.ink / LootLabs';
+    document.getElementById('providerTitle').textContent = `${provider} Checkpoint (Demo)`;
+
+    let sec = 5;
+    const btn = document.getElementById('btnFinish');
+    const timer = setInterval(() => {
+      sec -= 1;
+      if (sec > 0) {
+        btn.textContent = `Completing checkpoint (${sec}s)...`;
+      } else {
+        clearInterval(timer);
+        btn.disabled = false;
+        btn.textContent = '✓ Return to Site & Claim Reward →';
+      }
+    }, 1000);
+
+    btn.addEventListener('click', () => {
+      window.location.href = `/api/gate/callback?session=${encodeURIComponent(session)}&token=${encodeURIComponent(token)}`;
+    });
+  </script>
+</body>
+</html>

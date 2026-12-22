@@ -1,0 +1,3 @@
+=== VaultGate Sample Protected Package ===
+This is a demo protected file delivered via a 5-minute signed one-time download URL.
+Replace or upload your real .zip / .exe / .apk files from the Admin Panel (/admin).

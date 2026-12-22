@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — VaultGate</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <div class="brand">
+        <div class="brand-icon">AD</div>
+        <div>
+          <div class="brand-name">Admin Dashboard</div>
+          <div class="brand-sub">Manage Ad Gate, Brand, Files & Keys</div>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="/" class="btn btn-outline btn-sm">View Live Site</a>
+        <button id="btnLogout" class="btn btn-danger btn-sm" style="display:none;">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Login Card -->
+    <div id="loginCard" class="card" style="max-width:420px; margin:48px auto;">
+      <h2 style="margin-bottom:8px;">Admin Sign In</h2>
+      <p class="text-muted mb-12">Default password: <code>admin123</code> (set <code>ADMIN_PASSWORD</code> env var in production).</p>
+      <div id="loginError" class="alert alert-danger" style="display:none;"></div>
+      <div class="form-row">
+        <label>Password</label>
+        <input type="password" id="adminPassword" placeholder="Enter admin password" />
+      </div>
+      <button class="btn btn-primary btn-lg" id="btnLogin">Sign In</button>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" style="display:none;">
+      <div id="saveBanner" class="alert alert-success" style="display:none;">Settings saved!</div>
+
+      <!-- Analytics -->
+      <div class="grid-3 mb-12">
+        <div class="stat-box">
+          <div class="stat-label">Active Keys / Total Issued</div>
+          <div class="stat-value"><span id="stActive">0</span> <span class="text-muted" style="font-size:16px;">/ <span id="stIssued">0</span></span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Gate Completions (Conv.)</div>
+          <div class="stat-value"><span id="stComp">0</span> <span class="badge badge-success" id="stConv">0%</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Protected Downloads</div>
+          <div class="stat-value" id="stDl">0</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-20">
+        <!-- Brand & Ad Gate Mode Settings -->
+        <div class="card">
+          <h3 style="margin-bottom:14px;">1. Brand & Ad Gate Mode</h3>
+          <div class="form-row">
+            <label>Brand / Site Name (change anytime)</label>
+            <input id="fBrandName" />
+          </div>
+          <div class="form-row">
+            <label>Tagline</label>
+            <input id="fBrandTagline" />
+          </div>
+          <div class="form-row">
+            <label>Ad Gate Mode (1-Click Switch)</label>
+            <select id="fGateMode">
+              <option value="hybrid">Hybrid (Own Site Banner Timer + 1 Link Locker)</option>
+              <option value="timer">Self-Hosted Timer + Ad Slots Only</option>
+              <option value="linklocker">Link Locker Only (Work.ink / LootLabs)</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Timer Seconds</label>
+              <input type="number" id="fTimerSeconds" min="3" max="120" />
+            </div>
+            <div class="form-row">
+              <label>Free Key Duration (Hours)</label>
+              <input type="number" id="fKeyHours" min="1" max="720" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Fixed / Custom Key (leave blank to auto-generate unique 24h keys)</label>
+            <input id="fFixedKey" placeholder="e.g. FGDSFGDFGDFGFDGDSFGFDG" />
+          </div>
+          <div class="form-row">
+            <label>Telegram Channel / Group URL</label>
+            <input id="fTelegramUrl" placeholder="https://t.me/aminularena" />
+          </div>
+          <div class="form-row" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="fRequireTelegram" style="width:auto;" />
+            <label for="fRequireTelegram" style="margin:0;">Require Telegram Join Step before unlocking Key/File</label>
+          </div>
+          <div class="form-row">
+            <label>Adsterra Smartlink URL (Direct Ad Monetization)</label>
+            <input id="fSmartlinkUrl" placeholder="https://www.highperformanceformat.com/... or Adsterra Smartlink" />
+          </div>
+          <div class="form-row">
+            <label>Link Locker Provider Label</label>
+            <input id="fLockerProvider" placeholder="Work.ink / LootLabs" />
+          </div>
+          <div class="form-row">
+            <label>External Link Locker URL (leave blank to use built-in demo simulator)</label>
+            <input id="fLockerUrl" placeholder="https://work.ink/your-link-id" />
+          </div>
+          <div class="form-row" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="fAdblock" style="width:auto;" />
+            <label for="fAdblock" style="margin:0;">Show AdBlock Warning Banner</label>
+          </div>
+        </div>
+
+        <!-- VIP & Ad Slots Settings -->
+        <div class="card">
+          <h3 style="margin-bottom:14px;">2. VIP Pass & Ad Network Slots</h3>
+          <div class="grid-2">
+            <div class="form-row">
+              <label>VIP Card Title</label>
+              <input id="fVipTitle" />
+            </div>
+            <div class="form-row">
+              <label>VIP Price Text</label>
+              <input id="fVipPrice" placeholder="$3 / Month" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>VIP Buy / Contact URL (Telegram, Discord, bKash/Payment Page)</label>
+            <input id="fVipUrl" />
+          </div>
+          <div class="form-row">
+            <label>Top Banner Ad Code (HTML / JS from Monetag / Adsterra)</label>
+            <textarea id="fAdTop" rows="2" placeholder="Paste banner HTML/script here..."></textarea>
+          </div>
+          <div class="form-row">
+            <label>Checkpoint Gate Ad Code (300×250 / Native)</label>
+            <textarea id="fAdGate" rows="2" placeholder="Paste gate ad HTML/script here..."></textarea>
+          </div>
+          <div class="form-row">
+            <label>Reward Page Banner Code</label>
+            <textarea id="fAdReward" rows="2" placeholder="Paste reward banner HTML/script here..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12">
+        <button class="btn btn-primary btn-lg" id="btnSaveSettings">Save All Settings</button>
+      </div>
+
+      <!-- File Uploader & Manager -->
+      <div class="card mt-20">
+        <h3 style="margin-bottom:12px;">3. Protected File Manager</h3>
+        <div class="grid-3">
+          <div class="form-row">
+            <label>Display Name</label>
+            <input id="upName" placeholder="My Tool Installer" />
+          </div>
+          <div class="form-row">
+            <label>Version</label>
+            <input id="upVersion" value="1.0" />
+          </div>
+          <div class="form-row">
+            <label>Select File (max 15 MB)</label>
+            <input type="file" id="upFile" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Short Description</label>
+          <input id="upDesc" placeholder="Brief description shown on landing page" />
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnUploadFile">Upload Protected File</button>
+
+        <div id="adminFileList" class="mt-12"></div>
+      </div>
+
+      <!-- Key Manager -->
+      <div class="card mt-20">
+        <div class="flex-between">
+          <h3>4. Key Manager (Free & VIP)</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-vip btn-sm" onclick="createKey('vip', 30)">+ Create 30d VIP Key</button>
+            <button class="btn btn-vip btn-sm" onclick="createKey('vip', 0)">+ Create Lifetime VIP Key</button>
+            <button class="btn btn-outline btn-sm" onclick="createKey('free', 1)">+ Create 24h Test Key</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Key Code</th>
+                <th>Tier</th>
+                <th>HWID</th>
+                <th>Expires</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="keyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Developer API Snippet -->
+      <div class="card mt-20">
+        <h3 style="margin-bottom:8px;">5. App / Software Key Verification API</h3>
+        <p class="text-muted mb-12">Call this endpoint from your C++ / Python / JS app to validate user keys and bind HWID:</p>
+        <pre style="background:#050911; padding:14px; border-radius:10px; overflow-x:auto; font-size:12.5px; color:#7dd3fc;">POST /api/verify-key
+Content-Type: application/json
+
+{ "key": "VG-A1B2-C3D4-E5F6", "hwid": "UNIQUE-USER-HWID" }</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let adminToken = sessionStorage.getItem('vg_admin_token') || '';
+
+    async function api(path, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
+      const res = await fetch(path, { ...opts, headers });
+      const data = await res.json();
+      if (res.status === 401 && path !== '/api/admin/login') {
+        logout();
+        throw new Error('Session expired');
+      }
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function logout() {
+      adminToken = '';
+      sessionStorage.removeItem('vg_admin_token');
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('btnLogout').style.display = 'none';
+      document.getElementById('loginCard').style.display = 'block';
+    }
+
+    document.getElementById('btnLogout').addEventListener('click', logout);
+
+    document.getElementById('btnLogin').addEventListener('click', async () => {
+      const password = document.getElementById('adminPassword').value;
+      const errBox = document.getElementById('loginError');
+      errBox.style.display = 'none';
+      try {
+        const res = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) });
+        adminToken = res.token;
+        sessionStorage.setItem('vg_admin_token', adminToken);
+        await loadDashboard();
+      } catch (e) {
+        errBox.textContent = e.message;
+        errBox.style.display = 'block';
+      }
+    });
+
+    async function loadDashboard() {
+      const data = await api('/api/admin/dashboard');
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('btnLogout').style.display = 'inline-flex';
+
+      document.getElementById('stActive').textContent = data.stats.activeKeys;
+      document.getElementById('stIssued').textContent = data.stats.totalKeysIssued;
+      document.getElementById('stComp').textContent = data.stats.gateCompletions;
+      document.getElementById('stConv').textContent = `${data.stats.conversionRate}%`;
+      document.getElementById('stDl').textContent = data.stats.totalDownloads;
+
+      const s = data.settings;
+      document.getElementById('fBrandName').value = s.brandName;
+      document.getElementById('fBrandTagline').value = s.brandTagline;
+      document.getElementById('fGateMode').value = s.gateMode;
+      document.getElementById('fTimerSeconds').value = s.timerSeconds;
+      document.getElementById('fKeyHours').value = s.keyDurationHours;
+      document.getElementById('fFixedKey').value = s.fixedKey || '';
+      document.getElementById('fTelegramUrl').value = s.telegramUrl || '';
+      document.getElementById('fRequireTelegram').checked = Boolean(s.requireTelegramJoin);
+      document.getElementById('fSmartlinkUrl').value = s.smartlinkUrl || '';
+      document.getElementById('fLockerProvider').value = s.linkLockerProvider || '';
+      document.getElementById('fLockerUrl').value = s.linkLockerUrl || '';
+      document.getElementById('fAdblock').checked = Boolean(s.requireAdblockOff);
+      document.getElementById('fVipTitle').value = s.vipTitle;
+      document.getElementById('fVipPrice').value = s.vipPrice;
+      document.getElementById('fVipUrl').value = s.vipBuyUrl;
+      document.getElementById('fAdTop').value = (s.adSlots && s.adSlots.topBanner) || '';
+      document.getElementById('fAdGate').value = (s.adSlots && s.adSlots.gateSlot) || '';
+      document.getElementById('fAdReward').value = (s.adSlots && s.adSlots.rewardBanner) || '';
+
+      renderFiles(data.files);
+      renderKeys(data.keys);
+    }
+
+    function renderFiles(files) {
+      const el = document.getElementById('adminFileList');
+      if (!files.length) {
+        el.innerHTML = '<p class="text-muted">No files yet.</p>';
+        return;
+      }
+      el.innerHTML = files.map(f => `
+        <div class="file-item">
+          <div>
+            <strong>${f.name}</strong> <span class="badge">v${f.version}</span>
+            <div class="file-meta">${f.filename} • ${f.sizeLabel} • ${f.downloads} downloads</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteFile('${f.id}')">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function renderKeys(keys) {
+      const tb = document.getElementById('keyTableBody');
+      if (!keys.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted">No keys generated yet.</td></tr>';
+        return;
+      }
+      const now = Date.now();
+      tb.innerHTML = keys.map(k => {
+        const expired = k.expiresAt && now > k.expiresAt;
+        const statusBadge = k.revoked
+          ? '<span class="badge badge-danger">Revoked</span>'
+          : expired
+            ? '<span class="badge badge-danger">Expired</span>'
+            : '<span class="badge badge-success">Active</span>';
+        return `
+          <tr>
+            <td><code>${k.code}</code></td>
+            <td><span class="badge ${k.tier === 'vip' ? 'badge-vip' : ''}">${k.tier.toUpperCase()}</span></td>
+            <td>${k.hwid ? `<code>${k.hwid.slice(0, 12)}…</code>` : '<span class="text-muted">Unbound</span>'}</td>
+            <td>${k.expiresAt ? new Date(k.expiresAt).toLocaleString() : 'Lifetime'}</td>
+            <td>${statusBadge}</td>
+            <td><button class="btn btn-outline btn-sm" onclick="toggleRevoke('${k.code}')">${k.revoked ? 'Restore' : 'Revoke'}</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('btnSaveSettings').addEventListener('click', async () => {
+      await api('/api/admin/settings', {
+        method: 'POST',
+        body: JSON.stringify({
+          brandName: document.getElementById('fBrandName').value,
+          brandTagline: document.getElementById('fBrandTagline').value,
+          gateMode: document.getElementById('fGateMode').value,
+          timerSeconds: Number(document.getElementById('fTimerSeconds').value),
+          keyDurationHours: Number(document.getElementById('fKeyHours').value),
+          fixedKey: document.getElementById('fFixedKey').value,
+          telegramUrl: document.getElementById('fTelegramUrl').value,
+          requireTelegramJoin: document.getElementById('fRequireTelegram').checked,
+          smartlinkUrl: document.getElementById('fSmartlinkUrl').value,
+          linkLockerProvider: document.getElementById('fLockerProvider').value,
+          linkLockerUrl: document.getElementById('fLockerUrl').value,
+          requireAdblockOff: document.getElementById('fAdblock').checked,
+          vipTitle: document.getElementById('fVipTitle').value,
+          vipPrice: document.getElementById('fVipPrice').value,
+          vipBuyUrl: document.getElementById('fVipUrl').value,
+          adSlots: {
+            topBanner: document.getElementById('fAdTop').value,
+            gateSlot: document.getElementById('fAdGate').value,
+            rewardBanner: document.getElementById('fAdReward').value
+          }
+        })
+      });
+      const b = document.getElementById('saveBanner');
+      b.style.display = 'block';
+      setTimeout(() => (b.style.display = 'none'), 2500);
+    });
+
+    async function createKey(tier, days) {
+      await api('/api/admin/keys/create', { method: 'POST', body: JSON.stringify({ tier, days }) });
+      await loadDashboard();
+    }
+
+    async function toggleRevoke(code) {
+      await api('/api/admin/keys/revoke', { method: 'POST', body: JSON.stringify({ code }) });
+      await loadDashboard();
+    }
+
+    async function deleteFile(id) {
+      if (!confirm('Delete this protected file?')) return;
+      await api('/api/admin/files/delete', { method: 'POST', body: JSON.stringify({ id }) });
+      await loadDashboard();
+    }
+
+    document.getElementById('btnUploadFile').addEventListener('click', async () => {
+      const fileInput = document.getElementById('upFile');
+      const file = fileInput.files[0];
+      if (!file) return alert('Select a file first.');
+      const name = document.getElementById('upName').value.trim() || file.name;
+      const version = document.getElementById('upVersion').value.trim() || '1.0';
+      const description = document.getElementById('upDesc').value.trim();
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64 = String(reader.result).split(',')[1];
+        await api('/api/admin/files/upload', {
+          method: 'POST',
+          body: JSON.stringify({ name, version, description, filename: file.name, base64 })
+        });
+        fileInput.value = '';
+        document.getElementById('upName').value = '';
+        document.getElementById('upDesc').value = '';
+        await loadDashboard();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    if (adminToken) loadDashboard().catch(() => logout());
+  </script>
+</body>
+</html>

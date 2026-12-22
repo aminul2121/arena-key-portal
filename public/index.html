@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultGate — Keys & Verified Downloads</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <div class="brand">
+        <div class="brand-icon" id="brandInitials">VG</div>
+        <div>
+          <div class="brand-name" id="brandName">VaultGate</div>
+          <div class="brand-sub" id="brandTagline">Instant 24h Access Keys & Verified Downloads</div>
+        </div>
+      </div>
+      <div class="nav-links">
+        <span class="badge" id="modeBadge">Mode: Hybrid</span>
+        <a id="navTelegramBtn" href="https://t.me/aminularena" target="_blank" rel="noopener" class="btn btn-primary btn-sm">✈ Join Telegram</a>
+        <a href="/admin" class="btn btn-outline btn-sm">Admin Panel</a>
+      </div>
+    </nav>
+
+    <div id="adblockWarning" class="alert alert-warn" style="display:none;">
+      <strong>AdBlock Detected:</strong> Please disable your ad blocker to keep keys and downloads 100% free.
+    </div>
+
+    <!-- Top Ad Slot -->
+    <div class="ad-slot" id="topAdSlot">
+      <div class="ad-slot-label">Sponsored Banner (728×90)</div>
+      <div class="text-muted">Configure your Monetag / Adsterra / Custom ad code in Admin Panel → Ad Slots</div>
+    </div>
+
+    <!-- Live Public Stats -->
+    <div class="grid-3 mb-12">
+      <div class="stat-box">
+        <div class="stat-label">Active Keys</div>
+        <div class="stat-value" id="statActiveKeys">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Keys Issued</div>
+        <div class="stat-value" id="statTotalKeys">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Verified Downloads</div>
+        <div class="stat-value" id="statTotalDownloads">0</div>
+      </div>
+    </div>
+
+    <!-- Main Action Cards -->
+    <div class="grid-2 mt-20">
+      <!-- Free Key Card -->
+      <div class="card card-highlight">
+        <div class="flex-between mb-12">
+          <span class="badge">Free Access</span>
+          <span class="text-muted" id="keyDurationBadge">Valid 24 Hours</span>
+        </div>
+        <h2 style="font-size:22px; margin-bottom:8px;">Get Free Subscription Key</h2>
+        <p class="text-muted" style="margin-bottom:18px;">
+          Complete <strong id="stepsCountText">2</strong> quick verification checkpoint(s) (~25 seconds) to unlock your unique HWID-ready access key.
+        </p>
+        <button class="btn btn-primary btn-lg" id="btnGetKey">Unlock Free Key →</button>
+
+        <!-- Quick Key Checker -->
+        <div class="mt-20" style="padding-top:16px; border-top:1px solid var(--border);">
+          <label for="verifyKeyInput">Already have a key? Check status</label>
+          <div style="display:flex; gap:8px;">
+            <input id="verifyKeyInput" placeholder="e.g. VG-A1B2-C3D4-E5F6" />
+            <button class="btn btn-outline" id="btnVerifyKey" style="white-space:nowrap;">Verify</button>
+          </div>
+          <div id="verifyResult" class="mt-12" style="font-size:13px;"></div>
+        </div>
+      </div>
+
+      <!-- VIP Skip Ads Card -->
+      <div class="card card-vip">
+        <div class="flex-between mb-12">
+          <span class="badge badge-vip">VIP — Zero Ads</span>
+          <strong style="color:#fbbf24; font-size:18px;" id="vipPrice">$3 / Month</strong>
+        </div>
+        <h2 style="font-size:22px; margin-bottom:8px;" id="vipTitle">VIP Pass — Skip All Ads</h2>
+        <p class="text-muted" style="margin-bottom:14px;">
+          Tired of waiting? Upgrade to VIP for instant, ad-free access and long-term keys.
+        </p>
+        <ul id="vipFeatures" style="list-style:none; margin-bottom:20px; font-size:14px; display:grid; gap:8px;"></ul>
+        <a id="vipBuyBtn" href="#" target="_blank" rel="noopener" class="btn btn-vip btn-lg">Get VIP Pass (No Ads) ⚡</a>
+      </div>
+    </div>
+
+    <!-- Protected File Downloads -->
+    <div class="card mt-20">
+      <div class="flex-between">
+        <div>
+          <h2 style="font-size:20px;">Protected File Downloads</h2>
+          <p class="text-muted">Each download generates a private 5-minute signed URL after verification.</p>
+        </div>
+        <span class="badge badge-success">Virus-Scanned & Signed</span>
+      </div>
+      <div id="fileList" class="mt-12">
+        <p class="text-muted">Loading files...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AdBlock Bait Element -->
+  <div class="adsbox ad-banner pub_300x250" id="adBait" style="position:absolute; left:-9999px; width:1px; height:1px;">&nbsp;</div>
+
+  <script>
+    let appConfig = null;
+
+    function injectAdHtml(container, html) {
+      if (!html || !html.trim()) return;
+      container.innerHTML = '';
+      const range = document.createRange();
+      const frag = range.createContextualFragment(html);
+      container.appendChild(frag);
+    }
+
+    function checkAdblock(requireOff) {
+      if (!requireOff) return;
+      setTimeout(() => {
+        const bait = document.getElementById('adBait');
+        const blocked = !bait || bait.offsetHeight === 0 || window.getComputedStyle(bait).display === 'none';
+        if (blocked) {
+          document.getElementById('adblockWarning').style.display = 'block';
+        }
+      }, 300);
+    }
+
+    async function loadConfig() {
+      const res = await fetch('/api/config');
+      const data = await res.json();
+      appConfig = data;
+      const s = data.settings;
+
+      document.title = `${s.brandName} — Keys & Downloads`;
+      document.getElementById('brandName').textContent = s.brandName;
+      document.getElementById('brandTagline').textContent = s.brandTagline;
+      document.getElementById('brandInitials').textContent = s.brandName.slice(0, 2).toUpperCase();
+
+      const modeNames = { hybrid: 'Hybrid Gate', timer: 'Timer Gate', linklocker: 'Link Locker' };
+      document.getElementById('modeBadge').textContent = modeNames[s.gateMode] || s.gateMode;
+      document.getElementById('keyDurationBadge').textContent = `Valid ${s.keyDurationHours} Hours`;
+      document.getElementById('stepsCountText').textContent = data.stepsCount;
+
+      document.getElementById('statActiveKeys').textContent = data.publicStats.activeKeys;
+      document.getElementById('statTotalKeys').textContent = data.publicStats.totalKeysIssued;
+      document.getElementById('statTotalDownloads').textContent = data.publicStats.totalDownloads;
+
+      document.getElementById('vipTitle').textContent = s.vipTitle;
+      document.getElementById('vipPrice').textContent = s.vipPrice;
+      document.getElementById('vipBuyBtn').href = s.vipBuyUrl || '#';
+      const navTg = document.getElementById('navTelegramBtn');
+      if (s.telegramUrl) {
+        navTg.href = s.telegramUrl;
+        navTg.style.display = 'inline-flex';
+      } else {
+        navTg.style.display = 'none';
+      }
+      const featEl = document.getElementById('vipFeatures');
+      featEl.innerHTML = (s.vipFeatures || []).map(f => `<li>✓ ${f}</li>`).join('');
+
+      injectAdHtml(document.getElementById('topAdSlot'), s.adSlots && s.adSlots.topBanner);
+      checkAdblock(s.requireAdblockOff);
+
+      const fileList = document.getElementById('fileList');
+      if (!data.files.length) {
+        fileList.innerHTML = '<p class="text-muted">No files uploaded yet. Add files in the Admin Panel.</p>';
+      } else {
+        fileList.innerHTML = data.files.map(f => `
+          <div class="file-item">
+            <div>
+              <div style="font-weight:700; font-size:15.5px;">${escapeHtml(f.name)} <span class="badge" style="margin-left:6px;">v${escapeHtml(f.version)}</span></div>
+              <div class="file-meta">${escapeHtml(f.description || '')} • ${escapeHtml(f.sizeLabel)} • ${f.downloads} downloads</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="startGate('file', '${f.id}')">Unlock Download →</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function startGate(targetType, fileId = null) {
+      const res = await fetch('/api/gate/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetType, fileId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Could not start verification.');
+        return;
+      }
+      window.location.href = `/gate.html?session=${encodeURIComponent(data.sessionId)}`;
+    }
+
+    document.getElementById('btnGetKey').addEventListener('click', () => startGate('key'));
+
+    document.getElementById('btnVerifyKey').addEventListener('click', async () => {
+      const key = document.getElementById('verifyKeyInput').value.trim();
+      const out = document.getElementById('verifyResult');
+      if (!key) return;
+      out.innerHTML = '<span class="text-muted">Checking...</span>';
+      const res = await fetch('/api/verify-key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key })
+      });
+      const data = await res.json();
+      if (data.valid) {
+        const hrs = data.remainingSeconds ? (data.remainingSeconds / 3600).toFixed(1) + 'h left' : 'Lifetime';
+        out.innerHTML = `<span class="badge badge-success">Valid (${data.tier.toUpperCase()}) — ${hrs}</span>`;
+      } else {
+        out.innerHTML = `<span class="badge badge-danger">Invalid: ${escapeHtml(data.reason || 'Unknown')}</span>`;
+      }
+    });
+
+    loadConfig();
+  </script>
+</body>
+</html>

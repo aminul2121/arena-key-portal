@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verification Checkpoint</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container" style="max-width:740px;">
+    <nav class="nav">
+      <a href="/" class="brand" style="color:inherit; text-decoration:none;">
+        <div class="brand-icon" id="brandInitials">VG</div>
+        <div>
+          <div class="brand-name" id="brandName">VaultGate</div>
+          <div class="brand-sub">Anti-Bypass Verification Gate</div>
+        </div>
+      </a>
+      <a href="/" class="btn btn-outline btn-sm">← Back Home</a>
+    </nav>
+
+    <div id="errorBox" class="alert alert-danger" style="display:none;"></div>
+
+    <!-- Active Gate Card -->
+    <div class="card card-highlight" id="gateCard">
+      <div class="flex-between">
+        <span class="badge" id="stepBadge">Step 1 of 2</span>
+        <span class="text-muted" id="targetBadge">Unlocking...</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar" style="width: 10%;"></div>
+      </div>
+
+      <h2 id="stepTitle" style="font-size:22px; margin-bottom:8px;">Preparing checkpoint...</h2>
+      <p class="text-muted" id="stepDesc">Please wait for the verification timer to finish.</p>
+
+      <!-- Ad Slot inside Gate -->
+      <div class="ad-slot" id="gateAdSlot" style="min-height:140px;">
+        <div class="ad-slot-label">Sponsored Ad Slot (300×250 / Native)</div>
+        <div class="text-muted">Your Monetag / Adsterra ad unit renders here during the countdown</div>
+      </div>
+
+      <!-- Telegram Join Action -->
+      <div id="telegramActionWrap" style="display:none; margin-top:18px;">
+        <div class="alert alert-warn" style="margin-bottom:14px;">
+          <strong>Step Required:</strong> Click the Telegram button below to join our channel, then come back to this tab to continue.
+        </div>
+        <div style="display:grid; gap:10px;">
+          <a id="btnJoinTelegram" href="https://t.me/aminularena" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+            ✈ Join Telegram Channel
+          </a>
+          <button class="btn btn-outline btn-lg" id="btnVerifyTelegram" disabled>
+            Click "Join Telegram Channel" above first
+          </button>
+        </div>
+      </div>
+
+      <!-- Timer Action -->
+      <div id="timerActionWrap" style="display:none; margin-top:18px;">
+        <button class="btn btn-primary btn-lg" id="btnContinueTimer" disabled>
+          Please wait <span id="countdownNum">10</span>s...
+        </button>
+      </div>
+
+      <!-- Smartlink Action (Adsterra Direct Link) -->
+      <div id="smartlinkActionWrap" style="display:none; margin-top:18px;">
+        <div class="alert alert-warn" style="margin-bottom:14px;">
+          <strong>Final Ad Step:</strong> Click the button below to view our sponsor offer (opens in a new tab), then return here to claim your reward.
+        </div>
+        <div style="display:grid; gap:10px;">
+          <a id="btnOpenSmartlink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+            ⚡ View Sponsored Offer
+          </a>
+          <button class="btn btn-outline btn-lg" id="btnVerifySmartlink" disabled>
+            Click "View Sponsored Offer" above first
+          </button>
+        </div>
+      </div>
+
+      <!-- Link Locker Action -->
+      <div id="lockerActionWrap" style="display:none; margin-top:18px;">
+        <div id="demoLockerNote" class="alert alert-warn" style="display:none;">
+          <strong>Demo Mode:</strong> No external Work.ink / LootLabs URL is configured yet in Admin Panel. Clicking below opens the built-in Link Locker simulator so you can test the full callback flow.
+        </div>
+        <a id="btnOpenLocker" href="#" class="btn btn-primary btn-lg">Continue to Link Locker Checkpoint →</a>
+      </div>
+    </div>
+
+    <!-- Reward Card (Shown after completion) -->
+    <div class="card card-highlight" id="rewardCard" style="display:none;">
+      <div class="flex-between mb-12">
+        <span class="badge badge-success">✓ Verification Complete</span>
+        <span class="text-muted" id="rewardExpiry"></span>
+      </div>
+      <h2 id="rewardTitle" style="font-size:24px; margin-bottom:8px;">Your Access is Ready!</h2>
+      <p class="text-muted" id="rewardSubtitle"></p>
+
+      <!-- Key Reward -->
+      <div id="keyRewardBlock" style="display:none;">
+        <div class="key-display" id="generatedKeyCode">VG-XXXX-XXXX-XXXX</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" style="flex:1;" id="btnCopyKey">Copy Key</button>
+          <a href="/" class="btn btn-outline">Done</a>
+        </div>
+      </div>
+
+      <!-- File Reward -->
+      <div id="fileRewardBlock" style="display:none; margin-top:18px;">
+        <div class="file-item" style="margin-bottom:16px;">
+          <div>
+            <div style="font-weight:700;" id="rewardFileName">File</div>
+            <div class="file-meta" id="rewardFileMeta">Signed one-time link valid for 5 minutes</div>
+          </div>
+          <a id="btnDownloadFile" href="#" class="btn btn-primary">Download Now ↓</a>
+        </div>
+      </div>
+
+      <!-- Reward Page Ad Slot -->
+      <div class="ad-slot mt-20" id="rewardAdSlot">
+        <div class="ad-slot-label">Sponsored Banner</div>
+        <div class="text-muted">Reward page banner slot (configurable in Admin Panel)</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('session');
+    const urlError = params.get('error');
+    let countdownTimer = null;
+    let telegramClicked = false;
+    let telegramWaitTimer = null;
+    let smartlinkClicked = false;
+    let smartlinkWaitTimer = null;
+
+    function injectAdHtml(container, html) {
+      if (!html || !html.trim()) return;
+      container.innerHTML = '';
+      const range = document.createRange();
+      container.appendChild(range.createContextualFragment(html));
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    async function init() {
+      if (urlError === 'invalid_callback') showError('Anti-bypass check failed: Invalid callback token.');
+      if (urlError === 'too_fast') showError('Anti-bypass check failed: Checkpoint completed too quickly. Please try again.');
+
+      const cfgRes = await fetch('/api/config');
+      const cfg = await cfgRes.json();
+      const s = cfg.settings;
+      document.getElementById('brandName').textContent = s.brandName;
+      document.getElementById('brandInitials').textContent = s.brandName.slice(0, 2).toUpperCase();
+      injectAdHtml(document.getElementById('gateAdSlot'), s.adSlots && s.adSlots.gateSlot);
+      injectAdHtml(document.getElementById('rewardAdSlot'), s.adSlots && s.adSlots.rewardBanner);
+
+      if (!sessionId) {
+        showError('No active verification session. Redirecting to home...');
+        setTimeout(() => (window.location.href = '/'), 2000);
+        return;
+      }
+      await refreshStatus();
+    }
+
+    async function refreshStatus() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      const res = await fetch(`/api/gate/status?session=${encodeURIComponent(sessionId)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || 'Session expired.');
+        return;
+      }
+
+      if (data.completed && data.reward) {
+        renderReward(data.reward);
+        return;
+      }
+
+      const stepNum = data.currentStepIndex + 1;
+      const total = data.totalSteps;
+      const pct = Math.round(((data.currentStepIndex + 0.35) / total) * 100);
+      document.getElementById('stepBadge').textContent = `Step ${stepNum} of ${total}`;
+      document.getElementById('targetBadge').textContent = data.targetType === 'key' ? 'Unlocking Free Key' : 'Unlocking Protected File';
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('stepTitle').textContent = data.step.label;
+
+      const tgWrap = document.getElementById('telegramActionWrap');
+      const timerWrap = document.getElementById('timerActionWrap');
+      const smartWrap = document.getElementById('smartlinkActionWrap');
+      const lockerWrap = document.getElementById('lockerActionWrap');
+      tgWrap.style.display = 'none';
+      timerWrap.style.display = 'none';
+      smartWrap.style.display = 'none';
+      lockerWrap.style.display = 'none';
+
+      if (data.step.type === 'telegram') {
+        document.getElementById('stepDesc').textContent = 'Join our official Telegram channel for updates, support, and to unlock the next checkpoint.';
+        tgWrap.style.display = 'block';
+        const joinBtn = document.getElementById('btnJoinTelegram');
+        joinBtn.href = data.step.telegramUrl || 'https://t.me/aminularena';
+        joinBtn.textContent = `✈ ${data.step.label || 'Join Telegram Channel'}`;
+        telegramClicked = false;
+        const verBtn = document.getElementById('btnVerifyTelegram');
+        verBtn.disabled = true;
+        verBtn.textContent = 'Click "Join Telegram" above first';
+      } else if (data.step.type === 'timer') {
+        document.getElementById('stepDesc').textContent = 'Wait for the countdown below to unlock the next step. Server-side anti-bypass is active.';
+        timerWrap.style.display = 'block';
+        startCountdown(data.remainingSeconds);
+      } else if (data.step.type === 'smartlink') {
+        document.getElementById('stepDesc').textContent = 'View the sponsored offer below for a few seconds to unlock your final key or download.';
+        smartWrap.style.display = 'block';
+        document.getElementById('btnOpenSmartlink').href = data.step.smartlinkUrl;
+        smartlinkClicked = false;
+        const verBtn = document.getElementById('btnVerifySmartlink');
+        verBtn.disabled = true;
+        verBtn.className = 'btn btn-outline btn-lg';
+        verBtn.textContent = 'Click "View Sponsored Offer" above first';
+      } else {
+        document.getElementById('stepDesc').textContent = 'Complete this quick Link Locker checkpoint to return here automatically and claim your reward.';
+        lockerWrap.style.display = 'block';
+        document.getElementById('btnOpenLocker').href = data.lockerRedirectUrl;
+        document.getElementById('demoLockerNote').style.display = data.hasRealLockerUrl ? 'none' : 'block';
+      }
+    }
+
+    function startCountdown(seconds) {
+      let rem = Math.max(0, Number(seconds) || 0);
+      const btn = document.getElementById('btnContinueTimer');
+      const updateBtn = () => {
+        if (rem > 0) {
+          btn.disabled = true;
+          btn.innerHTML = `Please wait <span>${rem}</span>s...`;
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Continue to Next Step →';
+        }
+      };
+      updateBtn();
+      if (rem > 0) {
+        countdownTimer = setInterval(() => {
+          rem -= 1;
+          updateBtn();
+          if (rem <= 0) clearInterval(countdownTimer);
+        }, 1000);
+      }
+    }
+
+    document.getElementById('btnJoinTelegram').addEventListener('click', () => {
+      if (telegramClicked) return;
+      telegramClicked = true;
+      const verBtn = document.getElementById('btnVerifyTelegram');
+      let sec = 5;
+      verBtn.disabled = true;
+      verBtn.textContent = `Verifying Telegram join (${sec}s)...`;
+      if (telegramWaitTimer) clearInterval(telegramWaitTimer);
+      telegramWaitTimer = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          verBtn.textContent = `Verifying Telegram join (${sec}s)...`;
+        } else {
+          clearInterval(telegramWaitTimer);
+          verBtn.disabled = false;
+          verBtn.className = 'btn btn-primary btn-lg';
+          verBtn.textContent = '✓ I Joined Telegram — Continue →';
+        }
+      }, 1000);
+    });
+
+    document.getElementById('btnVerifyTelegram').addEventListener('click', async () => {
+      const verBtn = document.getElementById('btnVerifyTelegram');
+      verBtn.disabled = true;
+      verBtn.textContent = 'Checking with server...';
+      const res = await fetch('/api/gate/advance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, telegramClicked: true })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || 'Verification failed.');
+        await refreshStatus();
+        return;
+      }
+      if (data.completed && data.reward) {
+        renderReward(data.reward);
+      } else {
+        await refreshStatus();
+      }
+    });
+
+    document.getElementById('btnOpenSmartlink').addEventListener('click', () => {
+      if (smartlinkClicked) return;
+      smartlinkClicked = true;
+      const verBtn = document.getElementById('btnVerifySmartlink');
+      let sec = 6;
+      verBtn.disabled = true;
+      verBtn.textContent = `Verifying sponsor visit (${sec}s)...`;
+      if (smartlinkWaitTimer) clearInterval(smartlinkWaitTimer);
+      smartlinkWaitTimer = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          verBtn.textContent = `Verifying sponsor visit (${sec}s)...`;
+        } else {
+          clearInterval(smartlinkWaitTimer);
+          verBtn.disabled = false;
+          verBtn.className = 'btn btn-primary btn-lg';
+          verBtn.textContent = '✓ Claim My Key / Download →';
+        }
+      }, 1000);
+    });
+
+    document.getElementById('btnVerifySmartlink').addEventListener('click', async () => {
+      const verBtn = document.getElementById('btnVerifySmartlink');
+      verBtn.disabled = true;
+      verBtn.textContent = 'Unlocking reward...';
+      const res = await fetch('/api/gate/advance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, smartlinkClicked: true })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || 'Verification failed.');
+        await refreshStatus();
+        return;
+      }
+      if (data.completed && data.reward) {
+        renderReward(data.reward);
+      } else {
+        await refreshStatus();
+      }
+    });
+
+    document.getElementById('btnContinueTimer').addEventListener('click', async () => {
+      const btn = document.getElementById('btnContinueTimer');
+      btn.disabled = true;
+      btn.textContent = 'Verifying with server...';
+      const res = await fetch('/api/gate/advance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || 'Verification failed.');
+        await refreshStatus();
+        return;
+      }
+      if (data.completed && data.reward) {
+        renderReward(data.reward);
+      } else {
+        await refreshStatus();
+      }
+    });
+
+    function renderReward(reward) {
+      document.getElementById('gateCard').style.display = 'none';
+      document.getElementById('rewardCard').style.display = 'block';
+
+      if (reward.type === 'key') {
+        document.getElementById('rewardTitle').textContent = 'Your Access Key is Ready!';
+        document.getElementById('rewardSubtitle').textContent = `Copy this key and paste it into the app. Valid for ${reward.durationHours} hours.`;
+        document.getElementById('rewardExpiry').textContent = `Expires: ${new Date(reward.expiresAt).toLocaleString()}`;
+        document.getElementById('generatedKeyCode').textContent = reward.key;
+        document.getElementById('keyRewardBlock').style.display = 'block';
+      } else {
+        document.getElementById('rewardTitle').textContent = 'Your Download is Unlocked!';
+        document.getElementById('rewardSubtitle').textContent = 'Click below to download your file. This signed link expires in 5 minutes.';
+        document.getElementById('rewardExpiry').textContent = 'Expires in 5 min';
+        document.getElementById('rewardFileName').textContent = `${reward.fileName} (v${reward.version})`;
+        document.getElementById('rewardFileMeta').textContent = `${reward.sizeLabel} • Private Signed Download`;
+        document.getElementById('btnDownloadFile').href = reward.downloadUrl;
+        document.getElementById('fileRewardBlock').style.display = 'block';
+      }
+    }
+
+    document.getElementById('btnCopyKey').addEventListener('click', async () => {
+      const code = document.getElementById('generatedKeyCode').textContent;
+      await navigator.clipboard.writeText(code);
+      const btn = document.getElementById('btnCopyKey');
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => (btn.textContent = 'Copy Key'), 2000);
+    });
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+{
+  "settings": {
+    "brandName": "VaultGate",
+    "brandTagline": "Instant 24h Access Keys & Verified Downloads",
+    "gateMode": "hybrid",
+    "timerSeconds": 10,
+    "timerSteps": 1,
+    "keyDurationHours": 24,
+    "fixedKey": "FGDSFGDFGDFGFDGDSFGFDG",
+    "requireTelegramJoin": true,
+    "telegramUrl": "https://t.me/aminularena",
+    "telegramLabel": "Join @aminularena on Telegram",
+    "smartlinkUrl": "https://asiafilm.org/4/907450c8bf7cbb95be1d0308494a71f9",
+    "linkLockerProvider": "Work.ink / LootLabs",
+    "linkLockerUrl": "",
+    "requireAdblockOff": true,
+    "vipTitle": "VIP Pass — Skip All Ads",
+    "vipPrice": "$3 / Month",
+    "vipBuyUrl": "https://t.me/aminularena",
+    "vipFeatures": [
+      "Instant Key & File Access (0 Ads)",
+      "30-Day or Lifetime HWID-Locked Key",
+      "Priority Support & Early Updates"
+    ],
+    "adSlots": {
+      "topBanner": "",
+      "gateSlot": "",
+      "rewardBanner": ""
+    }
+  },
+  "files": [
+    {
+      "id": "file-demo-1",
+      "name": "Client Tool Suite v1.0 (Demo)",
+      "filename": "VaultGate_Client_v1.0.txt",
+      "version": "1.0.0",
+      "sizeLabel": "0.3 KB",
+      "description": "Sample protected download package. Upload your real ZIP/EXE/APK in the Admin Panel.",
+      "downloads": 0,
+      "createdAt": 1797867417869
+    }
+  ],
+  "keys": [],
+  "sessions": {
+    "39ecc55a1acb0fa698f2c9ede67646c3": {
+      "id": "39ecc55a1acb0fa698f2c9ede67646c3",
+      "ipHash": "5e07f76107561470",
+      "targetType": "key",
+      "fileId": null,
+      "steps": [
+        {
+          "type": "telegram",
+          "label": "Join @aminularena on Telegram",
+          "telegramUrl": "https://t.me/aminularena",
+          "seconds": 5
+        },
+        {
+          "type": "timer",
+          "label": "Ad Verification Timer",
+          "seconds": 10
+        },
+        {
+          "type": "linklocker",
+          "label": "Work.ink / LootLabs Checkpoint",
+          "seconds": 5
+        }
+      ],
+      "currentStepIndex": 0,
+      "stepStartedAt": 1797867427733,
+      "callbackSecret": "5efbec2ab41d343d0636ea934abdb343",
+      "completed": false,
+      "reward": null,
+      "createdAt": 1797867427733
+    },
+    "e5c6c527f3c4179a8aabc503a431543a": {
+      "id": "e5c6c527f3c4179a8aabc503a431543a",
+      "ipHash": "5e07f76107561470",
+      "targetType": "key",
+      "fileId": null,
+      "steps": [
+        {
+          "type": "telegram",
+          "label": "Join @aminularena on Telegram",
+          "telegramUrl": "https://t.me/aminularena",
+          "seconds": 5
+        },
+        {
+          "type": "timer",
+          "label": "Ad Verification Timer",
+          "seconds": 10
+        },
+        {
+          "type": "linklocker",
+          "label": "Work.ink / LootLabs Checkpoint",
+          "seconds": 5
+        }
+      ],
+      "currentStepIndex": 3,
+      "stepStartedAt": 1797867617460,
+      "callbackSecret": "f95a2630127850fa1c9a7b14278c3aa7",
+      "completed": true,
+      "reward": {
+        "type": "key",
+        "key": "FGDSFGDFGDFGFDGDSFGFDG",
+        "tier": "free",
+        "expiresAt": 1797954017460,
+        "durationHours": 24
+      },
+      "createdAt": 1797867578657
+    },
+    "6bd6f1a69022d5326429ad1adf95396d": {
+      "id": "6bd6f1a69022d5326429ad1adf95396d",
+      "ipHash": "5e07f76107561470",
+      "targetType": "key",
+      "fileId": null,
+      "steps": [
+        {
+          "type": "telegram",
+          "label": "Join @aminularena on Telegram",
+          "telegramUrl": "https://t.me/aminularena",
+          "seconds": 5
+        },
+        {
+          "type": "timer",
+          "label": "Ad Verification Timer",
+          "seconds": 10
+        },
+        {
+          "type": "smartlink",
+          "label": "Sponsored Offer Verification",
+          "smartlinkUrl": "https://asiafilm.org/4/907450c8bf7cbb95be1d0308494a71f9",
+          "seconds": 6
+        }
+      ],
+      "currentStepIndex": 0,
+      "stepStartedAt": 1797869370068,
+      "callbackSecret": "6b0fb918af8b74126e8e23f53b54bc84",
+      "completed": false,
+      "reward": null,
+      "createdAt": 1797869370068
+    }
+  },
+  "downloadTokens": {},
+  "stats": {
+    "gateStarts": 3,
+    "gateCompletions": 1,
+    "totalKeysIssued": 1,
+    "totalDownloads": 0
+  }
+}
