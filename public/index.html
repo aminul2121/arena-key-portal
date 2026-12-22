@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ARENA FREE PANEL — Keys & Verified Downloads</title>
+  <title>ARENA KEY PORTAL — Keys & Verified Downloads</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -13,9 +13,9 @@
 
     <nav class="nav">
       <div class="brand">
-        <div class="brand-icon" id="brandInitials" style="overflow:hidden;">AF</div>
+        <div class="brand-icon" id="brandInitials" style="overflow:hidden;">AK</div>
         <div>
-          <div class="brand-name" id="brandName">ARENA FREE PANEL</div>
+          <div class="brand-name" id="brandName">ARENA KEY PORTAL</div>
           <div class="brand-sub" id="brandTagline">Instant Access Keys & Verified Downloads</div>
         </div>
       </div>
@@ -64,7 +64,7 @@
         </div>
         <h2 id="keyCardTitle" style="font-size:22px; margin-bottom:8px;">Get Free Subscription Key</h2>
         <p class="text-muted" id="keyCardDesc" style="margin-bottom:18px;">
-          Complete <strong id="stepsCountText">2</strong> quick verification checkpoint(s) (~25 seconds) to unlock your unique HWID-ready access key.
+          Complete the quick verification checkpoints below to unlock your free access key.
         </p>
         <button class="btn btn-primary btn-lg" id="btnGetKey">Unlock Free Key →</button>
 
@@ -101,7 +101,7 @@
           <h2 style="font-size:20px;">Protected File Downloads</h2>
           <p class="text-muted">Each download generates a private 5-minute signed URL after verification.</p>
         </div>
-        <span class="badge badge-success">Virus-Scanned & Signed</span>
+        <span class="badge badge-success">One-Time Signed Links</span>
       </div>
       <div id="fileList" class="mt-12">
         <p class="text-muted">Loading files...</p>
@@ -109,7 +109,7 @@
     </div>
 
     <footer id="siteFooter" class="text-muted" style="text-align:center; margin-top:32px; padding-top:18px; border-top:1px solid var(--border); font-size:12.5px;">
-      © 2026 ARENA FREE PANEL — All Rights Reserved.
+      © 2026 ARENA KEY PORTAL — All Rights Reserved.
     </footer>
   </div>
 
@@ -209,8 +209,7 @@
 
       const modeNames = { hybrid: 'Hybrid Gate', timer: 'Timer Gate', linklocker: 'Link Locker' };
       document.getElementById('modeBadge').textContent = modeNames[s.gateMode] || s.gateMode;
-      document.getElementById('keyDurationBadge').textContent = `Valid ${s.keyDurationHours} Hours`;
-      document.getElementById('stepsCountText').textContent = data.stepsCount;
+      document.getElementById('keyDurationBadge').textContent = s.keyExpires ? `Valid ${s.keyDurationHours} Hours` : `${data.stepsCount} quick steps`;
 
       document.getElementById('statActiveKeys').textContent = data.publicStats.activeKeys;
       document.getElementById('statTotalKeys').textContent = data.publicStats.totalKeysIssued;
@@ -227,7 +226,7 @@
         navTg.style.display = 'none';
       }
       const featEl = document.getElementById('vipFeatures');
-      featEl.innerHTML = (s.vipFeatures || []).map(f => `<li>✓ ${f}</li>`).join('');
+      featEl.innerHTML = (s.vipFeatures || []).map(f => `<li>✓ ${escapeHtml(f)}</li>`).join('');
 
       injectAdHtml(document.getElementById('topAdSlot'), s.adSlots && s.adSlots.topBanner);
       checkAdblock(s.requireAdblockOff);

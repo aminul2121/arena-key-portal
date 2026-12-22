@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel — ARENA FREE PANEL</title>
+  <title>Admin Panel — ARENA KEY PORTAL</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -25,7 +25,7 @@
     <!-- Login Card -->
     <div id="loginCard" class="card" style="max-width:420px; margin:48px auto;">
       <h2 style="margin-bottom:8px;">Admin Sign In</h2>
-      <p class="text-muted mb-12">Default password: <code>admin123</code> (set <code>ADMIN_PASSWORD</code> env var in production).</p>
+      <p class="text-muted mb-12">Enter your admin password to continue.</p>
       <div id="loginError" class="alert alert-danger" style="display:none;"></div>
       <div class="form-row">
         <label>Password</label>
@@ -138,9 +138,9 @@
           <div class="form-row">
             <label>Ad Gate Mode (1-Click Switch)</label>
             <select id="fGateMode">
-              <option value="hybrid">Hybrid (Own Site Banner Timer + Smartlink / Locker)</option>
+              <option value="hybrid">Hybrid (Banner Timer + Smartlink)</option>
               <option value="timer">Self-Hosted Timer + Ad Slots Only</option>
-              <option value="linklocker">Smartlink / Link Locker Only</option>
+              <option value="linklocker">Smartlink Only</option>
             </select>
           </div>
           <div class="grid-2">
@@ -154,14 +154,15 @@
             </div>
           </div>
           <div class="form-row">
-            <label>Fixed / Custom Key (leave blank to auto-generate unique 24h keys)</label>
+            <label>Fixed Key — same for everyone, never expires (leave blank for unique expiring keys)</label>
             <input id="fFixedKey" placeholder="e.g. FGDSFGDFGDFGFDGDSFGFDG" />
           </div>
           <div class="form-row">
             <label>Adsterra Smartlink URL (Direct Ad Monetization)</label>
             <input id="fSmartlinkUrl" placeholder="https://asiafilm.org/..." />
           </div>
-          <div class="grid-2">
+          <!-- Hidden until a locker provider's token validation is integrated -->
+          <div class="grid-2" style="display:none;">
             <div class="form-row">
               <label>Link Locker Provider Label</label>
               <input id="fLockerProvider" placeholder="Work.ink / LootLabs" />
