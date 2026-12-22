@@ -2,6 +2,19 @@
   "settings": {
     "brandName": "ARENA FREE PANEL",
     "brandTagline": "Instant Access Keys & Verified Downloads",
+    "brandLogoUrl": "",
+    "accentColor": "#38bdf8",
+    "announcementEnabled": true,
+    "announcementText": "🔥 Welcome to ARENA FREE PANEL! Join @aminularena for daily free keys & updates.",
+    "keyCardTitle": "Get Free Subscription Key",
+    "keyCardDesc": "Complete the quick verification checkpoints below to unlock your free access key.",
+    "keyButtonText": "Unlock Free Key →",
+    "showVipCard": true,
+    "youtubeUrl": "",
+    "youtubeLabel": "YouTube",
+    "discordUrl": "",
+    "discordLabel": "Discord / Support",
+    "footerText": "© 2026 ARENA FREE PANEL — All Rights Reserved.",
     "gateMode": "hybrid",
     "timerSeconds": 10,
     "timerSteps": 1,
@@ -23,9 +36,9 @@
       "Priority Support & Early Updates"
     ],
     "adSlots": {
-      "topBanner": "",
-      "gateSlot": "",
-      "rewardBanner": ""
+      "topBanner": "<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/55eb48a7bab897375875340b08c5de01\"></script>",
+      "gateSlot": "<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/55eb48a7bab897375875340b08c5de01\"></script>",
+      "rewardBanner": "<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/55eb48a7bab897375875340b08c5de01\"></script>"
     }
   },
   "files": [
@@ -37,16 +50,16 @@
       "sizeLabel": "0.3 KB",
       "description": "Sample protected download package. Upload your real ZIP/EXE/APK in the Admin Panel.",
       "downloads": 0,
-      "createdAt": 1797867417869
+      "createdAt": 1797933246846
     }
   ],
   "keys": [],
   "sessions": {},
   "downloadTokens": {},
   "stats": {
-    "gateStarts": 3,
-    "gateCompletions": 1,
-    "totalKeysIssued": 1,
+    "gateStarts": 0,
+    "gateCompletions": 0,
+    "totalKeysIssued": 0,
     "totalDownloads": 0
   }
 }

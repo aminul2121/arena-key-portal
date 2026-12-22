@@ -33,6 +33,19 @@ const DEFAULT_DB = {
   settings: {
     brandName: 'ARENA FREE PANEL',
     brandTagline: 'Instant Access Keys & Verified Downloads',
+    brandLogoUrl: '',
+    accentColor: '#38bdf8',
+    announcementEnabled: true,
+    announcementText: '🔥 Welcome to ARENA FREE PANEL! Join @aminularena for daily free keys & updates.',
+    keyCardTitle: 'Get Free Subscription Key',
+    keyCardDesc: 'Complete the quick verification checkpoints below to unlock your free access key.',
+    keyButtonText: 'Unlock Free Key →',
+    showVipCard: true,
+    youtubeUrl: '',
+    youtubeLabel: 'YouTube',
+    discordUrl: '',
+    discordLabel: 'Discord / Support',
+    footerText: '© 2026 ARENA FREE PANEL — All Rights Reserved.',
     gateMode: 'hybrid', // 'hybrid' | 'timer' | 'linklocker'
     timerSeconds: 10,
     timerSteps: 1,
@@ -54,9 +67,9 @@ const DEFAULT_DB = {
       'Priority Support & Early Updates'
     ],
     adSlots: {
-      topBanner: `<script>atOptions={'key':'b564de24ee5b6b8333b90fe94c2981de','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/b564de24ee5b6b8333b90fe94c2981de"></script>`,
-      gateSlot: `<script>atOptions={'key':'b564de24ee5b6b8333b90fe94c2981de','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/b564de24ee5b6b8333b90fe94c2981de"></script>`,
-      rewardBanner: `<script>atOptions={'key':'b564de24ee5b6b8333b90fe94c2981de','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/b564de24ee5b6b8333b90fe94c2981de"></script>`
+      topBanner: `<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/55eb48a7bab897375875340b08c5de01"></script>`,
+      gateSlot: `<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/55eb48a7bab897375875340b08c5de01"></script>`,
+      rewardBanner: `<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/55eb48a7bab897375875340b08c5de01"></script>`
     }
   },
   files: [
@@ -609,6 +622,20 @@ const server = http.createServer(async (req, res) => {
         const s = db.settings;
         if (typeof body.brandName === 'string' && body.brandName.trim()) s.brandName = body.brandName.trim().slice(0, 60);
         if (typeof body.brandTagline === 'string') s.brandTagline = body.brandTagline.trim().slice(0, 120);
+        if (typeof body.brandLogoUrl === 'string') s.brandLogoUrl = body.brandLogoUrl.trim().slice(0, 400);
+        if (typeof body.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(body.accentColor.trim())) s.accentColor = body.accentColor.trim();
+        if (typeof body.announcementEnabled === 'boolean') s.announcementEnabled = body.announcementEnabled;
+        if (typeof body.announcementText === 'string') s.announcementText = body.announcementText.trim().slice(0, 240);
+        if (typeof body.keyCardTitle === 'string' && body.keyCardTitle.trim()) s.keyCardTitle = body.keyCardTitle.trim().slice(0, 80);
+        if (typeof body.keyCardDesc === 'string') s.keyCardDesc = body.keyCardDesc.trim().slice(0, 220);
+        if (typeof body.keyButtonText === 'string' && body.keyButtonText.trim()) s.keyButtonText = body.keyButtonText.trim().slice(0, 50);
+        if (typeof body.showVipCard === 'boolean') s.showVipCard = body.showVipCard;
+        if (typeof body.youtubeUrl === 'string') s.youtubeUrl = body.youtubeUrl.trim().slice(0, 300);
+        if (typeof body.youtubeLabel === 'string') s.youtubeLabel = body.youtubeLabel.trim().slice(0, 40);
+        if (typeof body.discordUrl === 'string') s.discordUrl = body.discordUrl.trim().slice(0, 300);
+        if (typeof body.discordLabel === 'string') s.discordLabel = body.discordLabel.trim().slice(0, 40);
+        if (typeof body.footerText === 'string') s.footerText = body.footerText.trim().slice(0, 160);
+        if (Array.isArray(body.vipFeatures)) s.vipFeatures = body.vipFeatures.map(x => String(x).trim()).filter(Boolean).slice(0, 8);
         if (['hybrid', 'timer', 'linklocker'].includes(body.gateMode)) s.gateMode = body.gateMode;
         if (body.timerSeconds !== undefined) s.timerSeconds = Math.max(3, Math.min(120, Number(body.timerSeconds) || 10));
         if (body.timerSteps !== undefined) s.timerSteps = Math.max(1, Math.min(3, Number(body.timerSteps) || 1));

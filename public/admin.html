@@ -57,21 +57,90 @@
       <div class="grid-2 mt-20">
         <!-- Brand & Ad Gate Mode Settings -->
         <div class="card">
-          <h3 style="margin-bottom:14px;">1. Brand & Ad Gate Mode</h3>
-          <div class="form-row">
-            <label>Brand / Site Name (change anytime)</label>
-            <input id="fBrandName" />
+          <h3 style="margin-bottom:14px;">1. Brand, Announcement &amp; Buttons</h3>
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Brand / Site Name</label>
+              <input id="fBrandName" />
+            </div>
+            <div class="form-row">
+              <label>Theme Accent Color</label>
+              <input type="color" id="fAccentColor" value="#38bdf8" style="height:42px; padding:4px;" />
+            </div>
           </div>
           <div class="form-row">
-            <label>Tagline</label>
+            <label>Tagline (Subtitle under site name)</label>
             <input id="fBrandTagline" />
           </div>
           <div class="form-row">
+            <label>Logo Image URL (optional — leave blank for initials)</label>
+            <input id="fBrandLogoUrl" placeholder="https://example.com/logo.png" />
+          </div>
+          <div class="form-row">
+            <label>Announcement Banner Text (top of homepage)</label>
+            <input id="fAnnouncementText" placeholder="🔥 Welcome! Join @aminularena for daily updates..." />
+          </div>
+          <div class="form-row" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="fAnnouncementEnabled" style="width:auto;" />
+            <label for="fAnnouncementEnabled" style="margin:0;">Show Announcement Banner on Homepage</label>
+          </div>
+          <div class="form-row">
+            <label>Telegram Channel / Group URL</label>
+            <input id="fTelegramUrl" placeholder="https://t.me/aminularena" />
+          </div>
+          <div class="form-row" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="fRequireTelegram" style="width:auto;" />
+            <label for="fRequireTelegram" style="margin:0;">Require Telegram Join Step before unlocking Key/File</label>
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label>YouTube Button URL (optional)</label>
+              <input id="fYoutubeUrl" placeholder="https://youtube.com/@yourchannel" />
+            </div>
+            <div class="form-row">
+              <label>YouTube Button Label</label>
+              <input id="fYoutubeLabel" placeholder="YouTube" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Discord / Support Button URL (optional)</label>
+              <input id="fDiscordUrl" placeholder="https://discord.gg/..." />
+            </div>
+            <div class="form-row">
+              <label>Support Button Label</label>
+              <input id="fDiscordLabel" placeholder="Discord / Support" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Free Key Card Title</label>
+              <input id="fKeyCardTitle" placeholder="Get Free Subscription Key" />
+            </div>
+            <div class="form-row">
+              <label>Unlock Button Text</label>
+              <input id="fKeyButtonText" placeholder="Unlock Free Key →" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Free Key Card Description</label>
+            <input id="fKeyCardDesc" />
+          </div>
+          <div class="form-row">
+            <label>Footer Copyright Text</label>
+            <input id="fFooterText" />
+          </div>
+        </div>
+
+        <!-- Ad Gate, VIP & Ad Slots Settings -->
+        <div class="card">
+          <h3 style="margin-bottom:14px;">2. Ad Gate, VIP Pass &amp; Ad Slots</h3>
+          <div class="form-row">
             <label>Ad Gate Mode (1-Click Switch)</label>
             <select id="fGateMode">
-              <option value="hybrid">Hybrid (Own Site Banner Timer + 1 Link Locker)</option>
+              <option value="hybrid">Hybrid (Own Site Banner Timer + Smartlink / Locker)</option>
               <option value="timer">Self-Hosted Timer + Ad Slots Only</option>
-              <option value="linklocker">Link Locker Only (Work.ink / LootLabs)</option>
+              <option value="linklocker">Smartlink / Link Locker Only</option>
             </select>
           </div>
           <div class="grid-2">
@@ -89,34 +158,27 @@
             <input id="fFixedKey" placeholder="e.g. FGDSFGDFGDFGFDGDSFGFDG" />
           </div>
           <div class="form-row">
-            <label>Telegram Channel / Group URL</label>
-            <input id="fTelegramUrl" placeholder="https://t.me/aminularena" />
-          </div>
-          <div class="form-row" style="display:flex; align-items:center; gap:8px;">
-            <input type="checkbox" id="fRequireTelegram" style="width:auto;" />
-            <label for="fRequireTelegram" style="margin:0;">Require Telegram Join Step before unlocking Key/File</label>
-          </div>
-          <div class="form-row">
             <label>Adsterra Smartlink URL (Direct Ad Monetization)</label>
-            <input id="fSmartlinkUrl" placeholder="https://www.highperformanceformat.com/... or Adsterra Smartlink" />
+            <input id="fSmartlinkUrl" placeholder="https://asiafilm.org/..." />
           </div>
-          <div class="form-row">
-            <label>Link Locker Provider Label</label>
-            <input id="fLockerProvider" placeholder="Work.ink / LootLabs" />
-          </div>
-          <div class="form-row">
-            <label>External Link Locker URL (leave blank to use built-in demo simulator)</label>
-            <input id="fLockerUrl" placeholder="https://work.ink/your-link-id" />
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Link Locker Provider Label</label>
+              <input id="fLockerProvider" placeholder="Work.ink / LootLabs" />
+            </div>
+            <div class="form-row">
+              <label>External Link Locker URL (optional)</label>
+              <input id="fLockerUrl" placeholder="https://work.ink/..." />
+            </div>
           </div>
           <div class="form-row" style="display:flex; align-items:center; gap:8px;">
             <input type="checkbox" id="fAdblock" style="width:auto;" />
             <label for="fAdblock" style="margin:0;">Show AdBlock Warning Banner</label>
           </div>
-        </div>
-
-        <!-- VIP & Ad Slots Settings -->
-        <div class="card">
-          <h3 style="margin-bottom:14px;">2. VIP Pass & Ad Network Slots</h3>
+          <div class="form-row" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="fShowVip" style="width:auto;" />
+            <label for="fShowVip" style="margin:0;">Show VIP Pass (No Ads) Card on Homepage</label>
+          </div>
           <div class="grid-2">
             <div class="form-row">
               <label>VIP Card Title</label>
@@ -132,11 +194,15 @@
             <input id="fVipUrl" />
           </div>
           <div class="form-row">
-            <label>Top Banner Ad Code (HTML / JS from Monetag / Adsterra)</label>
+            <label>VIP Features (one per line)</label>
+            <textarea id="fVipFeatures" rows="2"></textarea>
+          </div>
+          <div class="form-row">
+            <label>Top Banner Ad Code (HTML / JS from Adsterra / Monetag)</label>
             <textarea id="fAdTop" rows="2" placeholder="Paste banner HTML/script here..."></textarea>
           </div>
           <div class="form-row">
-            <label>Checkpoint Gate Ad Code (300×250 / Native)</label>
+            <label>Checkpoint Gate Ad Code (Banner / Native)</label>
             <textarea id="fAdGate" rows="2" placeholder="Paste gate ad HTML/script here..."></textarea>
           </div>
           <div class="form-row">
@@ -271,7 +337,19 @@ Content-Type: application/json
 
       const s = data.settings;
       document.getElementById('fBrandName').value = s.brandName;
+      document.getElementById('fAccentColor').value = s.accentColor || '#38bdf8';
       document.getElementById('fBrandTagline').value = s.brandTagline;
+      document.getElementById('fBrandLogoUrl').value = s.brandLogoUrl || '';
+      document.getElementById('fAnnouncementText').value = s.announcementText || '';
+      document.getElementById('fAnnouncementEnabled').checked = Boolean(s.announcementEnabled);
+      document.getElementById('fYoutubeUrl').value = s.youtubeUrl || '';
+      document.getElementById('fYoutubeLabel').value = s.youtubeLabel || 'YouTube';
+      document.getElementById('fDiscordUrl').value = s.discordUrl || '';
+      document.getElementById('fDiscordLabel').value = s.discordLabel || 'Discord / Support';
+      document.getElementById('fKeyCardTitle').value = s.keyCardTitle || '';
+      document.getElementById('fKeyCardDesc').value = s.keyCardDesc || '';
+      document.getElementById('fKeyButtonText').value = s.keyButtonText || '';
+      document.getElementById('fFooterText').value = s.footerText || '';
       document.getElementById('fGateMode').value = s.gateMode;
       document.getElementById('fTimerSeconds').value = s.timerSeconds;
       document.getElementById('fKeyHours').value = s.keyDurationHours;
@@ -282,9 +360,11 @@ Content-Type: application/json
       document.getElementById('fLockerProvider').value = s.linkLockerProvider || '';
       document.getElementById('fLockerUrl').value = s.linkLockerUrl || '';
       document.getElementById('fAdblock').checked = Boolean(s.requireAdblockOff);
+      document.getElementById('fShowVip').checked = s.showVipCard !== false;
       document.getElementById('fVipTitle').value = s.vipTitle;
       document.getElementById('fVipPrice').value = s.vipPrice;
       document.getElementById('fVipUrl').value = s.vipBuyUrl;
+      document.getElementById('fVipFeatures').value = (s.vipFeatures || []).join('\n');
       document.getElementById('fAdTop').value = (s.adSlots && s.adSlots.topBanner) || '';
       document.getElementById('fAdGate').value = (s.adSlots && s.adSlots.gateSlot) || '';
       document.getElementById('fAdReward').value = (s.adSlots && s.adSlots.rewardBanner) || '';
@@ -342,7 +422,19 @@ Content-Type: application/json
         method: 'POST',
         body: JSON.stringify({
           brandName: document.getElementById('fBrandName').value,
+          accentColor: document.getElementById('fAccentColor').value,
           brandTagline: document.getElementById('fBrandTagline').value,
+          brandLogoUrl: document.getElementById('fBrandLogoUrl').value,
+          announcementText: document.getElementById('fAnnouncementText').value,
+          announcementEnabled: document.getElementById('fAnnouncementEnabled').checked,
+          youtubeUrl: document.getElementById('fYoutubeUrl').value,
+          youtubeLabel: document.getElementById('fYoutubeLabel').value,
+          discordUrl: document.getElementById('fDiscordUrl').value,
+          discordLabel: document.getElementById('fDiscordLabel').value,
+          keyCardTitle: document.getElementById('fKeyCardTitle').value,
+          keyCardDesc: document.getElementById('fKeyCardDesc').value,
+          keyButtonText: document.getElementById('fKeyButtonText').value,
+          footerText: document.getElementById('fFooterText').value,
           gateMode: document.getElementById('fGateMode').value,
           timerSeconds: Number(document.getElementById('fTimerSeconds').value),
           keyDurationHours: Number(document.getElementById('fKeyHours').value),
@@ -353,9 +445,11 @@ Content-Type: application/json
           linkLockerProvider: document.getElementById('fLockerProvider').value,
           linkLockerUrl: document.getElementById('fLockerUrl').value,
           requireAdblockOff: document.getElementById('fAdblock').checked,
+          showVipCard: document.getElementById('fShowVip').checked,
           vipTitle: document.getElementById('fVipTitle').value,
           vipPrice: document.getElementById('fVipPrice').value,
           vipBuyUrl: document.getElementById('fVipUrl').value,
+          vipFeatures: document.getElementById('fVipFeatures').value.split('\n').map(x => x.trim()).filter(Boolean),
           adSlots: {
             topBanner: document.getElementById('fAdTop').value,
             gateSlot: document.getElementById('fAdGate').value,

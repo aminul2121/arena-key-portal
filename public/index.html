@@ -8,17 +8,22 @@
 </head>
 <body>
   <div class="container">
+    <!-- Announcement Bar -->
+    <div id="announcementBar" class="alert alert-success" style="display:none; text-align:center; font-weight:600; margin-bottom:16px;"></div>
+
     <nav class="nav">
       <div class="brand">
-        <div class="brand-icon" id="brandInitials">AF</div>
+        <div class="brand-icon" id="brandInitials" style="overflow:hidden;">AF</div>
         <div>
           <div class="brand-name" id="brandName">ARENA FREE PANEL</div>
           <div class="brand-sub" id="brandTagline">Instant Access Keys & Verified Downloads</div>
         </div>
       </div>
-      <div class="nav-links">
+      <div class="nav-links" style="flex-wrap:wrap;">
         <span class="badge" id="modeBadge">Mode: Hybrid</span>
         <a id="navTelegramBtn" href="https://t.me/aminularena" target="_blank" rel="noopener" class="btn btn-primary btn-sm">✈ Join Telegram</a>
+        <a id="navYoutubeBtn" href="#" target="_blank" rel="noopener" class="btn btn-danger btn-sm" style="display:none;">▶ YouTube</a>
+        <a id="navDiscordBtn" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="display:none;">💬 Support</a>
         <a href="/admin" class="btn btn-outline btn-sm">Admin Panel</a>
       </div>
     </nav>
@@ -50,15 +55,15 @@
     </div>
 
     <!-- Main Action Cards -->
-    <div class="grid-2 mt-20">
+    <div class="grid-2 mt-20" id="mainCardsGrid">
       <!-- Free Key Card -->
       <div class="card card-highlight">
         <div class="flex-between mb-12">
           <span class="badge">Free Access</span>
           <span class="text-muted" id="keyDurationBadge">Valid 24 Hours</span>
         </div>
-        <h2 style="font-size:22px; margin-bottom:8px;">Get Free Subscription Key</h2>
-        <p class="text-muted" style="margin-bottom:18px;">
+        <h2 id="keyCardTitle" style="font-size:22px; margin-bottom:8px;">Get Free Subscription Key</h2>
+        <p class="text-muted" id="keyCardDesc" style="margin-bottom:18px;">
           Complete <strong id="stepsCountText">2</strong> quick verification checkpoint(s) (~25 seconds) to unlock your unique HWID-ready access key.
         </p>
         <button class="btn btn-primary btn-lg" id="btnGetKey">Unlock Free Key →</button>
@@ -75,7 +80,7 @@
       </div>
 
       <!-- VIP Skip Ads Card -->
-      <div class="card card-vip">
+      <div class="card card-vip" id="vipCard">
         <div class="flex-between mb-12">
           <span class="badge badge-vip">VIP — Zero Ads</span>
           <strong style="color:#fbbf24; font-size:18px;" id="vipPrice">$3 / Month</strong>
@@ -102,6 +107,10 @@
         <p class="text-muted">Loading files...</p>
       </div>
     </div>
+
+    <footer id="siteFooter" class="text-muted" style="text-align:center; margin-top:32px; padding-top:18px; border-top:1px solid var(--border); font-size:12.5px;">
+      © 2026 ARENA FREE PANEL — All Rights Reserved.
+    </footer>
   </div>
 
   <!-- AdBlock Bait Element -->
@@ -147,9 +156,56 @@
       const s = data.settings;
 
       document.title = `${s.brandName} — Keys & Downloads`;
+      if (s.accentColor) {
+        document.documentElement.style.setProperty('--primary', s.accentColor);
+      }
       document.getElementById('brandName').textContent = s.brandName;
       document.getElementById('brandTagline').textContent = s.brandTagline;
-      document.getElementById('brandInitials').textContent = s.brandName.slice(0, 2).toUpperCase();
+      const iconEl = document.getElementById('brandInitials');
+      if (s.brandLogoUrl) {
+        iconEl.innerHTML = `<img src="${escapeHtml(s.brandLogoUrl)}" alt="Logo" style="width:100%;height:100%;object-fit:cover;" />`;
+      } else {
+        iconEl.textContent = s.brandName.slice(0, 2).toUpperCase();
+      }
+
+      const annBar = document.getElementById('announcementBar');
+      if (s.announcementEnabled && s.announcementText) {
+        annBar.textContent = s.announcementText;
+        annBar.style.display = 'block';
+      } else {
+        annBar.style.display = 'none';
+      }
+
+      if (s.keyCardTitle) document.getElementById('keyCardTitle').textContent = s.keyCardTitle;
+      if (s.keyCardDesc) document.getElementById('keyCardDesc').textContent = s.keyCardDesc;
+      if (s.keyButtonText) document.getElementById('btnGetKey').textContent = s.keyButtonText;
+      if (s.footerText) document.getElementById('siteFooter').textContent = s.footerText;
+
+      const vipCardEl = document.getElementById('vipCard');
+      if (s.showVipCard === false) {
+        vipCardEl.style.display = 'none';
+        document.getElementById('mainCardsGrid').style.gridTemplateColumns = '1fr';
+      } else {
+        vipCardEl.style.display = 'block';
+      }
+
+      const navYt = document.getElementById('navYoutubeBtn');
+      if (s.youtubeUrl) {
+        navYt.href = s.youtubeUrl;
+        navYt.textContent = `▶ ${s.youtubeLabel || 'YouTube'}`;
+        navYt.style.display = 'inline-flex';
+      } else {
+        navYt.style.display = 'none';
+      }
+
+      const navDc = document.getElementById('navDiscordBtn');
+      if (s.discordUrl) {
+        navDc.href = s.discordUrl;
+        navDc.textContent = `💬 ${s.discordLabel || 'Support'}`;
+        navDc.style.display = 'inline-flex';
+      } else {
+        navDc.style.display = 'none';
+      }
 
       const modeNames = { hybrid: 'Hybrid Gate', timer: 'Timer Gate', linklocker: 'Link Locker' };
       document.getElementById('modeBadge').textContent = modeNames[s.gateMode] || s.gateMode;
