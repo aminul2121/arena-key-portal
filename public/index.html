@@ -113,9 +113,20 @@
     function injectAdHtml(container, html) {
       if (!html || !html.trim()) return;
       container.innerHTML = '';
-      const range = document.createRange();
-      const frag = range.createContextualFragment(html);
-      container.appendChild(frag);
+      if (/<script[\s>]/i.test(html)) {
+        const iframe = document.createElement('iframe');
+        iframe.style.width = '100%';
+        iframe.style.maxWidth = '740px';
+        iframe.style.height = '100px';
+        iframe.style.border = 'none';
+        iframe.style.overflow = 'hidden';
+        iframe.setAttribute('scrolling', 'no');
+        iframe.srcdoc = `<!DOCTYPE html><html><head><style>body{margin:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;}</style></head><body>${html}</body></html>`;
+        container.appendChild(iframe);
+      } else {
+        const range = document.createRange();
+        container.appendChild(range.createContextualFragment(html));
+      }
     }
 
     function checkAdblock(requireOff) {

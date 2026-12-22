@@ -54,9 +54,9 @@ const DEFAULT_DB = {
       'Priority Support & Early Updates'
     ],
     adSlots: {
-      topBanner: '',
-      gateSlot: '',
-      rewardBanner: ''
+      topBanner: `<script>atOptions={'key':'b564de24ee5b6b8333b90fe94c2981de','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/b564de24ee5b6b8333b90fe94c2981de"></script>`,
+      gateSlot: `<script>atOptions={'key':'b564de24ee5b6b8333b90fe94c2981de','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/b564de24ee5b6b8333b90fe94c2981de"></script>`,
+      rewardBanner: `<script>atOptions={'key':'b564de24ee5b6b8333b90fe94c2981de','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/b564de24ee5b6b8333b90fe94c2981de"></script>`
     }
   },
   files: [
