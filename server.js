@@ -31,8 +31,8 @@ if (!fs.existsSync(sampleFilePath)) {
 
 const DEFAULT_DB = {
   settings: {
-    brandName: 'VaultGate',
-    brandTagline: 'Instant 24h Access Keys & Verified Downloads',
+    brandName: 'ARENA FREE PANEL',
+    brandTagline: 'Instant Access Keys & Verified Downloads',
     gateMode: 'hybrid', // 'hybrid' | 'timer' | 'linklocker'
     timerSeconds: 10,
     timerSteps: 1,
@@ -229,7 +229,7 @@ function getGateStepsForMode(settings) {
     }
   } else if (mode === 'linklocker') {
     if (settings.smartlinkUrl && settings.smartlinkUrl.trim()) {
-      steps.push({ type: 'smartlink', label: 'Sponsored Offer Verification', smartlinkUrl: settings.smartlinkUrl.trim(), seconds: 6 });
+      steps.push({ type: 'smartlink', label: 'Sponsored Offer Verification', smartlinkUrl: settings.smartlinkUrl.trim(), seconds: 10 });
     } else {
       steps.push({ type: 'linklocker', label: `${settings.linkLockerProvider || 'Link Locker'} Verification`, seconds: 5 });
     }
@@ -237,7 +237,7 @@ function getGateStepsForMode(settings) {
     // hybrid
     steps.push({ type: 'timer', label: 'Ad Verification Timer', seconds: Math.max(3, Number(settings.timerSeconds) || 10) });
     if (settings.smartlinkUrl && settings.smartlinkUrl.trim()) {
-      steps.push({ type: 'smartlink', label: 'Sponsored Offer Verification', smartlinkUrl: settings.smartlinkUrl.trim(), seconds: 6 });
+      steps.push({ type: 'smartlink', label: 'Sponsored Offer Verification', smartlinkUrl: settings.smartlinkUrl.trim(), seconds: 10 });
     } else {
       steps.push({ type: 'linklocker', label: `${settings.linkLockerProvider || 'Link Locker'} Checkpoint`, seconds: 5 });
     }
@@ -435,8 +435,14 @@ const server = http.createServer(async (req, res) => {
       if (step.type === 'telegram' && !body.telegramClicked) {
         return sendJson(res, 400, { error: 'Please click the Join Telegram button first.' });
       }
-      if (step.type === 'smartlink' && !body.smartlinkClicked) {
-        return sendJson(res, 400, { error: 'Please click the Sponsored Offer button first.' });
+      if (step.type === 'smartlink') {
+        if (!body.smartlinkClicked) {
+          return sendJson(res, 400, { error: 'Please click the Sponsored Offer button first.' });
+        }
+        const awaySec = Number(body.awaySeconds) || 0;
+        if (awaySec < step.seconds - 1) {
+          return sendJson(res, 429, { error: `Please stay on the Sponsored Ad tab for at least ${step.seconds} seconds.` });
+        }
       }
 
       const elapsedMs = Date.now() - session.stepStartedAt;
@@ -721,6 +727,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`\n🚀 VaultGate Key & Download Portal running at: http://localhost:${PORT}`);
+  console.log(`\n🚀 ARENA FREE PANEL Portal running at: http://localhost:${PORT}`);
   console.log(`🔐 Admin Panel: http://localhost:${PORT}/admin  (Password: ${ADMIN_PASSWORD})\n`);
 });

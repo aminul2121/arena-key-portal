@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Verification Checkpoint</title>
+  <title>ARENA FREE PANEL — Verification Checkpoint</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div class="container" style="max-width:740px;">
     <nav class="nav">
       <a href="/" class="brand" style="color:inherit; text-decoration:none;">
-        <div class="brand-icon" id="brandInitials">VG</div>
+        <div class="brand-icon" id="brandInitials">AF</div>
         <div>
-          <div class="brand-name" id="brandName">VaultGate</div>
+          <div class="brand-name" id="brandName">ARENA FREE PANEL</div>
           <div class="brand-sub">Anti-Bypass Verification Gate</div>
         </div>
       </a>
@@ -63,17 +63,21 @@
         </button>
       </div>
 
-      <!-- Smartlink Action (Adsterra Direct Link) -->
+      <!-- Smartlink Action (Adsterra Direct Link — Strict 10s Tab-Away Countdown) -->
       <div id="smartlinkActionWrap" style="display:none; margin-top:18px;">
-        <div class="alert alert-warn" style="margin-bottom:14px;">
-          <strong>Final Ad Step:</strong> Click the button below to view our sponsor offer (opens in a new tab), then return here to claim your reward.
+        <div id="smartlinkNotice" class="alert alert-warn" style="margin-bottom:14px;">
+          <strong>10-Second Ad Required:</strong> Click below to open the sponsor ad and <strong>stay on that tab for 10 seconds</strong>. If you come back early, the countdown will pause!
+        </div>
+        <div class="stat-box mb-12" style="text-align:center;">
+          <div class="stat-label" id="smartTimerLabel">Ad View Countdown</div>
+          <div class="stat-value" id="smartTimerDisplay" style="color:var(--primary);">10s remaining</div>
         </div>
         <div style="display:grid; gap:10px;">
           <a id="btnOpenSmartlink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
-            ⚡ View Sponsored Offer
+            ⚡ Open Sponsored Ad (Watch 10s)
           </a>
           <button class="btn btn-outline btn-lg" id="btnVerifySmartlink" disabled>
-            Click "View Sponsored Offer" above first
+            Open the Sponsored Ad above &amp; stay 10s
           </button>
         </div>
       </div>
@@ -133,6 +137,11 @@
     let telegramWaitTimer = null;
     let smartlinkClicked = false;
     let smartlinkWaitTimer = null;
+    let smartlinkRequiredSec = 10;
+    let smartlinkWatchedMs = 0;
+    let smartlinkLastTick = null;
+    let smartlinkVisibilityHandler = null;
+    const basePageTitle = document.title;
 
     function injectAdHtml(container, html) {
       if (!html || !html.trim()) return;
@@ -225,14 +234,20 @@
         timerWrap.style.display = 'block';
         startCountdown(data.remainingSeconds);
       } else if (data.step.type === 'smartlink') {
-        document.getElementById('stepDesc').textContent = 'View the sponsored offer below for a few seconds to unlock your final key or download.';
+        const reqSec = Number(data.step.seconds) || 10;
+        smartlinkRequiredSec = reqSec;
+        smartlinkWatchedMs = 0;
+        smartlinkLastTick = null;
+        document.getElementById('stepDesc').textContent = `Open the sponsored ad and stay on it for ${reqSec} seconds. Coming back early pauses the timer.`;
         smartWrap.style.display = 'block';
         document.getElementById('btnOpenSmartlink').href = data.step.smartlinkUrl;
+        document.getElementById('smartTimerLabel').textContent = 'Ad View Countdown (Must stay on Ad tab)';
+        document.getElementById('smartTimerDisplay').textContent = `${reqSec}s remaining`;
         smartlinkClicked = false;
         const verBtn = document.getElementById('btnVerifySmartlink');
         verBtn.disabled = true;
         verBtn.className = 'btn btn-outline btn-lg';
-        verBtn.textContent = 'Click "View Sponsored Offer" above first';
+        verBtn.textContent = `Open the Sponsored Ad above & stay ${reqSec}s`;
       } else {
         document.getElementById('stepDesc').textContent = 'Complete this quick Link Locker checkpoint to return here automatically and claim your reward.';
         lockerWrap.style.display = 'block';
@@ -244,20 +259,26 @@
     function startCountdown(seconds) {
       let rem = Math.max(0, Number(seconds) || 0);
       const btn = document.getElementById('btnContinueTimer');
-      const updateBtn = () => {
+      const updateBtn = (paused) => {
         if (rem > 0) {
           btn.disabled = true;
-          btn.innerHTML = `Please wait <span>${rem}</span>s...`;
+          btn.innerHTML = paused
+            ? `⏸ Paused (${rem}s left) — Stay on this page`
+            : `Please wait <span>${rem}</span>s...`;
         } else {
           btn.disabled = false;
           btn.textContent = 'Continue to Next Step →';
         }
       };
-      updateBtn();
+      updateBtn(false);
       if (rem > 0) {
         countdownTimer = setInterval(() => {
+          if (document.visibilityState !== 'visible') {
+            updateBtn(true);
+            return;
+          }
           rem -= 1;
-          updateBtn();
+          updateBtn(false);
           if (rem <= 0) clearInterval(countdownTimer);
         }, 1000);
       }
@@ -306,25 +327,70 @@
       }
     });
 
-    document.getElementById('btnOpenSmartlink').addEventListener('click', () => {
-      if (smartlinkClicked) return;
-      smartlinkClicked = true;
+    function updateSmartlinkUI() {
+      const display = document.getElementById('smartTimerDisplay');
+      const label = document.getElementById('smartTimerLabel');
       const verBtn = document.getElementById('btnVerifySmartlink');
-      let sec = 6;
-      verBtn.disabled = true;
-      verBtn.textContent = `Verifying sponsor visit (${sec}s)...`;
+      const notice = document.getElementById('smartlinkNotice');
+      const watchedSec = smartlinkWatchedMs / 1000;
+      const rem = Math.max(0, Math.ceil(smartlinkRequiredSec - watchedSec));
+
+      if (rem <= 0) {
+        if (smartlinkWaitTimer) clearInterval(smartlinkWaitTimer);
+        document.title = '✓ Ad Complete! Claim Key';
+        label.textContent = 'Ad View Verified ✓';
+        display.textContent = '0s — Ready!';
+        display.style.color = 'var(--success)';
+        notice.className = 'alert alert-success';
+        notice.innerHTML = '<strong>Done!</strong> You viewed the sponsored ad for 10 seconds. Click below to claim your key!';
+        verBtn.disabled = false;
+        verBtn.className = 'btn btn-primary btn-lg';
+        verBtn.textContent = '✓ Claim My Key / Download →';
+        return;
+      }
+
+      const isAwayOnAd = document.visibilityState === 'hidden' || !document.hasFocus();
+      if (isAwayOnAd) {
+        document.title = `(${rem}s) Viewing Ad...`;
+        label.textContent = 'Counting down while you view the Ad...';
+        display.textContent = `${rem}s remaining`;
+        display.style.color = 'var(--primary)';
+      } else {
+        document.title = `⏸ Paused (${rem}s left) — ${basePageTitle}`;
+        label.textContent = '⏸ PAUSED — Switch back to the Ad tab!';
+        display.textContent = `⏸ ${rem}s remaining`;
+        display.style.color = 'var(--accent-vip)';
+        notice.className = 'alert alert-danger';
+        notice.innerHTML = `<strong>Countdown Paused!</strong> You returned early. Keep the Sponsored Ad tab open for <strong>${rem} more second(s)</strong> (or click the button below to reopen it).`;
+        verBtn.disabled = true;
+        verBtn.className = 'btn btn-outline btn-lg';
+        verBtn.textContent = `⏸ Paused — ${rem}s more on Ad tab required`;
+      }
+    }
+
+    document.getElementById('btnOpenSmartlink').addEventListener('click', () => {
+      smartlinkClicked = true;
+      smartlinkLastTick = Date.now();
       if (smartlinkWaitTimer) clearInterval(smartlinkWaitTimer);
       smartlinkWaitTimer = setInterval(() => {
-        sec -= 1;
-        if (sec > 0) {
-          verBtn.textContent = `Verifying sponsor visit (${sec}s)...`;
-        } else {
-          clearInterval(smartlinkWaitTimer);
-          verBtn.disabled = false;
-          verBtn.className = 'btn btn-primary btn-lg';
-          verBtn.textContent = '✓ Claim My Key / Download →';
+        const now = Date.now();
+        const isAwayOnAd = document.visibilityState === 'hidden' || !document.hasFocus();
+        if (isAwayOnAd && smartlinkLastTick) {
+          smartlinkWatchedMs += Math.min(1000, now - smartlinkLastTick);
         }
-      }, 1000);
+        smartlinkLastTick = now;
+        updateSmartlinkUI();
+      }, 250);
+
+      if (!smartlinkVisibilityHandler) {
+        smartlinkVisibilityHandler = () => {
+          smartlinkLastTick = Date.now();
+          if (smartlinkClicked) updateSmartlinkUI();
+        };
+        document.addEventListener('visibilitychange', smartlinkVisibilityHandler);
+        window.addEventListener('focus', smartlinkVisibilityHandler);
+        window.addEventListener('blur', smartlinkVisibilityHandler);
+      }
     });
 
     document.getElementById('btnVerifySmartlink').addEventListener('click', async () => {
@@ -334,7 +400,11 @@
       const res = await fetch('/api/gate/advance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, smartlinkClicked: true })
+        body: JSON.stringify({
+          sessionId,
+          smartlinkClicked: true,
+          awaySeconds: Math.floor(smartlinkWatchedMs / 1000)
+        })
       });
       const data = await res.json();
       if (!res.ok) {
@@ -342,6 +412,7 @@
         await refreshStatus();
         return;
       }
+      document.title = basePageTitle;
       if (data.completed && data.reward) {
         renderReward(data.reward);
       } else {
