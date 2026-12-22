@@ -4,8 +4,6 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
-const SERVER_SECRET = process.env.SERVER_SECRET || crypto.createHash('sha256').update('vaultgate-secret-' + __dirname).digest('hex');
 
 const ROOT_DIR = __dirname;
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -16,6 +14,22 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 for (const dir of [DATA_DIR, STORAGE_DIR, PUBLIC_DIR]) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
+
+// Secrets come from env vars, or are generated once and kept in data/ (never guessable defaults)
+function loadOrCreateSecret(fileName, bytes) {
+  const p = path.join(DATA_DIR, fileName);
+  if (fs.existsSync(p)) {
+    const saved = fs.readFileSync(p, 'utf8').trim();
+    if (saved) return saved;
+  }
+  const value = crypto.randomBytes(bytes).toString('base64url');
+  fs.writeFileSync(p, value, { encoding: 'utf8', mode: 0o600 });
+  return value;
+}
+const envPassword = process.env.ADMIN_PASSWORD;
+const usesEnvPassword = Boolean(envPassword && envPassword !== 'admin123');
+const ADMIN_PASSWORD = usesEnvPassword ? envPassword : loadOrCreateSecret('admin-password.txt', 12);
+const SERVER_SECRET = process.env.SERVER_SECRET || loadOrCreateSecret('server-secret.txt', 32);
 
 // Create a sample protected file if storage is empty
 const sampleFilePath = path.join(STORAGE_DIR, 'VaultGate_Client_v1.0.txt');
@@ -31,12 +45,12 @@ if (!fs.existsSync(sampleFilePath)) {
 
 const DEFAULT_DB = {
   settings: {
-    brandName: 'ARENA FREE PANEL',
+    brandName: 'ARENA KEY PORTAL',
     brandTagline: 'Instant Access Keys & Verified Downloads',
     brandLogoUrl: '',
     accentColor: '#38bdf8',
     announcementEnabled: true,
-    announcementText: '🔥 Welcome to ARENA FREE PANEL! Join @aminularena for daily free keys & updates.',
+    announcementText: '🔥 Welcome to ARENA KEY PORTAL! Join @aminularena for daily free keys & updates.',
     keyCardTitle: 'Get Free Subscription Key',
     keyCardDesc: 'Complete the quick verification checkpoints below to unlock your free access key.',
     keyButtonText: 'Unlock Free Key →',
@@ -45,7 +59,7 @@ const DEFAULT_DB = {
     youtubeLabel: 'YouTube',
     discordUrl: '',
     discordLabel: 'Discord / Support',
-    footerText: '© 2026 ARENA FREE PANEL — All Rights Reserved.',
+    footerText: '© 2026 ARENA KEY PORTAL — All Rights Reserved.',
     rewardButtons: [
       { label: '✈ Join Telegram (@aminularena)', url: 'https://t.me/aminularena', style: 'primary' },
       { label: '⬇ Download Latest Files', url: '/', style: 'outline' },
@@ -72,9 +86,9 @@ const DEFAULT_DB = {
       'Priority Support & Early Updates'
     ],
     adSlots: {
-      topBanner: `<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/55eb48a7bab897375875340b08c5de01"></script>`,
-      gateSlot: `<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/55eb48a7bab897375875340b08c5de01"></script>`,
-      rewardBanner: `<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/55eb48a7bab897375875340b08c5de01"></script>`
+      topBanner: `<script>atOptions={'key':'2da062ed8ca1d2aadcf87f6256a50531','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/2da062ed8ca1d2aadcf87f6256a50531"></script>`,
+      gateSlot: `<script>atOptions={'key':'2da062ed8ca1d2aadcf87f6256a50531','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/2da062ed8ca1d2aadcf87f6256a50531"></script>`,
+      rewardBanner: `<script>atOptions={'key':'2da062ed8ca1d2aadcf87f6256a50531','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/2da062ed8ca1d2aadcf87f6256a50531"></script>`
     }
   },
   files: [
@@ -100,6 +114,15 @@ const DEFAULT_DB = {
   }
 };
 
+// Restore default texts whose emoji / © were destroyed by a wrong-encoding save
+function repairBrokenText(settings) {
+  if (settings.announcementText === '?? Welcome to ARENA KEY PORTAL! Join @aminularena for daily free keys & updates.') {
+    settings.announcementText = DEFAULT_DB.settings.announcementText;
+  }
+  if (settings.footerText.startsWith('\uFFFD')) settings.footerText = '©' + settings.footerText.slice(1);
+  return settings;
+}
+
 function loadDB() {
   try {
     if (!fs.existsSync(DB_FILE)) {
@@ -110,11 +133,11 @@ function loadDB() {
     return {
       ...DEFAULT_DB,
       ...parsed,
-      settings: {
+      settings: repairBrokenText({
         ...DEFAULT_DB.settings,
         ...(parsed.settings || {}),
         adSlots: { ...DEFAULT_DB.settings.adSlots, ...((parsed.settings && parsed.settings.adSlots) || {}) }
-      },
+      }),
       stats: { ...DEFAULT_DB.stats, ...(parsed.stats || {}) }
     };
   } catch (err) {
@@ -229,6 +252,8 @@ function serveStatic(res, filePath) {
   fs.createReadStream(filePath).pipe(res);
 }
 
+// Link-locker steps are not offered: without provider-side token validation the
+// callback can be called directly. A server-enforced timer is used instead.
 function getGateStepsForMode(settings) {
   const mode = settings.gateMode;
   const steps = [];
@@ -249,7 +274,7 @@ function getGateStepsForMode(settings) {
     if (settings.smartlinkUrl && settings.smartlinkUrl.trim()) {
       steps.push({ type: 'smartlink', label: 'Sponsored Offer Verification', smartlinkUrl: settings.smartlinkUrl.trim(), seconds: 10 });
     } else {
-      steps.push({ type: 'linklocker', label: `${settings.linkLockerProvider || 'Link Locker'} Verification`, seconds: 5 });
+      steps.push({ type: 'timer', label: 'Ad Verification Timer', seconds: Math.max(3, Number(settings.timerSeconds) || 10) });
     }
   } else {
     // hybrid
@@ -257,11 +282,25 @@ function getGateStepsForMode(settings) {
     if (settings.smartlinkUrl && settings.smartlinkUrl.trim()) {
       steps.push({ type: 'smartlink', label: 'Sponsored Offer Verification', smartlinkUrl: settings.smartlinkUrl.trim(), seconds: 10 });
     } else {
-      steps.push({ type: 'linklocker', label: `${settings.linkLockerProvider || 'Link Locker'} Checkpoint`, seconds: 5 });
+      steps.push({ type: 'timer', label: 'Final Checkpoint', seconds: Math.max(3, Number(settings.timerSeconds) || 10) });
     }
   }
   return steps;
 }
+
+// The smartlink URL is only reachable through /api/gate/go, so the server sees it being opened
+function publicStep(step) {
+  if (!step) return null;
+  const { smartlinkUrl, ...rest } = step;
+  return rest;
+}
+
+function publicSettings(settings) {
+  const { fixedKey, smartlinkUrl, linkLockerUrl, linkLockerProvider, ...rest } = settings;
+  return { ...rest, keyExpires: !(fixedKey || '').trim() };
+}
+
+const activeDownloads = new Set();
 
 function finalizeReward(session) {
   if (session.reward) return session.reward;
@@ -277,8 +316,8 @@ function finalizeReward(session) {
         type: 'key',
         key: customFixedKey,
         tier: 'free',
-        expiresAt: now + hours * 60 * 60 * 1000,
-        durationHours: hours
+        expiresAt: null, // one shared key: it stays valid until the admin changes it
+        durationHours: null
       };
     } else {
       const keyObj = {
@@ -340,7 +379,7 @@ const server = http.createServer(async (req, res) => {
       const activeKeys = db.keys.filter((k) => !k.revoked && (!k.expiresAt || k.expiresAt > now)).length;
       const steps = getGateStepsForMode(db.settings);
       return sendJson(res, 200, {
-        settings: db.settings,
+        settings: publicSettings(db.settings),
         stepsCount: steps.length,
         files: db.files.map((f) => ({
           id: f.id,
@@ -370,7 +409,6 @@ const server = http.createServer(async (req, res) => {
       }
       const steps = getGateStepsForMode(db.settings);
       const sessionId = crypto.randomBytes(16).toString('hex');
-      const callbackSecret = crypto.randomBytes(16).toString('hex');
       const now = Date.now();
       const session = {
         id: sessionId,
@@ -380,7 +418,6 @@ const server = http.createServer(async (req, res) => {
         steps,
         currentStepIndex: 0,
         stepStartedAt: now,
-        callbackSecret,
         completed: false,
         reward: null,
         createdAt: now
@@ -393,7 +430,7 @@ const server = http.createServer(async (req, res) => {
         sessionId,
         totalSteps: steps.length,
         currentStepIndex: 0,
-        step: steps[0]
+        step: publicStep(steps[0])
       });
     }
 
@@ -407,35 +444,33 @@ const server = http.createServer(async (req, res) => {
       const elapsedSec = Math.floor((Date.now() - session.stepStartedAt) / 1000);
       const remainingSec = currentStep ? Math.max(0, currentStep.seconds - elapsedSec) : 0;
 
-      // Build external link locker URL if step is linklocker
-      let lockerRedirectUrl = null;
-      const hostBase = `${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host}`;
-      const callbackUrl = `${hostBase}/api/gate/callback?session=${session.id}&token=${session.callbackSecret}`;
-      if (currentStep && currentStep.type === 'linklocker') {
-        if (db.settings.linkLockerUrl && db.settings.linkLockerUrl.trim()) {
-          const base = db.settings.linkLockerUrl.trim();
-          lockerRedirectUrl = base.includes('?')
-            ? `${base}&callback=${encodeURIComponent(callbackUrl)}`
-            : `${base}?callback=${encodeURIComponent(callbackUrl)}`;
-        } else {
-          // Built-in demo simulator when admin hasn't pasted a real Work.ink/LootLabs URL yet
-          lockerRedirectUrl = `/locker-demo.html?session=${session.id}&token=${session.callbackSecret}&provider=${encodeURIComponent(db.settings.linkLockerProvider || 'Work.ink / LootLabs')}`;
-        }
-      }
-
       return sendJson(res, 200, {
         sessionId: session.id,
         targetType: session.targetType,
         completed: session.completed,
         totalSteps: session.steps.length,
         currentStepIndex: session.currentStepIndex,
-        step: currentStep,
+        step: publicStep(currentStep),
         remainingSeconds: remainingSec,
-        lockerRedirectUrl,
-        callbackUrl,
-        hasRealLockerUrl: Boolean(db.settings.linkLockerUrl && db.settings.linkLockerUrl.trim()),
         reward: session.completed ? session.reward : null
       });
+    }
+
+    // ── OPEN SPONSORED LINK (records the open server-side, then redirects) ──
+    if (method === 'GET' && pathname === '/api/gate/go') {
+      const sid = urlObj.searchParams.get('session');
+      const session = sid && db.sessions[sid];
+      const step = session && !session.completed && session.steps[session.currentStepIndex];
+      if (!step || step.type !== 'smartlink') {
+        res.writeHead(302, { Location: '/' });
+        return res.end();
+      }
+      if (!session.smartlinkOpenedAt) {
+        session.smartlinkOpenedAt = Date.now();
+        saveDB();
+      }
+      res.writeHead(302, { Location: step.smartlinkUrl, 'Cache-Control': 'no-store' });
+      return res.end();
     }
 
     // ── ADVANCE TIMER STEP (SERVER-SIDE ANTI-BYPASS CHECK) ──
@@ -447,18 +482,16 @@ const server = http.createServer(async (req, res) => {
 
       const step = session.steps[session.currentStepIndex];
       if (!step) return sendJson(res, 400, { error: 'No active step.' });
-      if (step.type === 'linklocker') {
-        return sendJson(res, 400, { error: 'This step requires completing the Link Locker checkpoint.' });
-      }
       if (step.type === 'telegram' && !body.telegramClicked) {
         return sendJson(res, 400, { error: 'Please click the Join Telegram button first.' });
       }
       if (step.type === 'smartlink') {
-        if (!body.smartlinkClicked) {
+        if (!session.smartlinkOpenedAt) {
           return sendJson(res, 400, { error: 'Please click the Sponsored Offer button first.' });
         }
         const awaySec = Number(body.awaySeconds) || 0;
-        if (awaySec < step.seconds - 1) {
+        const openedMs = Date.now() - session.smartlinkOpenedAt;
+        if (awaySec < step.seconds - 1 || openedMs < step.seconds * 1000 - 500) {
           return sendJson(res, 429, { error: `Please stay on the Sponsored Ad tab for at least ${step.seconds} seconds.` });
         }
       }
@@ -483,38 +516,8 @@ const server = http.createServer(async (req, res) => {
         completed: false,
         currentStepIndex: session.currentStepIndex,
         totalSteps: session.steps.length,
-        step: session.steps[session.currentStepIndex]
+        step: publicStep(session.steps[session.currentStepIndex])
       });
-    }
-
-    // ── LINK LOCKER CALLBACK (ANTI-BYPASS TOKEN CHECK) ──
-    if (method === 'GET' && pathname === '/api/gate/callback') {
-      const sid = urlObj.searchParams.get('session');
-      const token = urlObj.searchParams.get('token');
-      const session = sid && db.sessions[sid];
-      if (!session || session.callbackSecret !== token) {
-        res.writeHead(302, { Location: '/gate.html?error=invalid_callback' });
-        return res.end();
-      }
-      if (!session.completed) {
-        const step = session.steps[session.currentStepIndex];
-        if (step && step.type === 'linklocker') {
-          const elapsedMs = Date.now() - session.stepStartedAt;
-          if (elapsedMs < (step.seconds * 1000 - 500)) {
-            res.writeHead(302, { Location: `/gate.html?session=${sid}&error=too_fast` });
-            return res.end();
-          }
-          session.currentStepIndex += 1;
-          session.stepStartedAt = Date.now();
-          if (session.currentStepIndex >= session.steps.length) {
-            finalizeReward(session);
-          } else {
-            saveDB();
-          }
-        }
-      }
-      res.writeHead(302, { Location: `/gate.html?session=${sid}` });
-      return res.end();
     }
 
     // ── PROTECTED SIGNED ONE-TIME FILE DOWNLOAD ──
@@ -525,19 +528,26 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(410, { 'Content-Type': 'text/plain; charset=utf-8' });
         return res.end('Download link expired or invalid. Please complete the verification again.');
       }
+      if (record.used || activeDownloads.has(dlToken)) {
+        res.writeHead(410, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('This one-time download link was already used. Please complete the verification again.');
+      }
       const fullPath = path.join(STORAGE_DIR, path.basename(record.filename));
       if (!fs.existsSync(fullPath)) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
         return res.end('File missing on server.');
       }
 
-      if (!record.used) {
+      // Spend the link only once the whole file was sent, so a dropped connection can retry
+      activeDownloads.add(dlToken);
+      res.on('finish', () => {
         record.used = true;
         db.stats.totalDownloads += 1;
         const f = db.files.find((x) => x.id === record.fileId);
         if (f) f.downloads += 1;
         saveDB();
-      }
+      });
+      res.on('close', () => activeDownloads.delete(dlToken));
 
       const stat = fs.statSync(fullPath);
       res.writeHead(200, {
@@ -753,9 +763,6 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/admin' || pathname === '/admin.html') {
         return serveStatic(res, path.join(PUBLIC_DIR, 'admin.html'));
       }
-      if (pathname === '/locker-demo.html') {
-        return serveStatic(res, path.join(PUBLIC_DIR, 'locker-demo.html'));
-      }
       const safeRel = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
       return serveStatic(res, path.join(PUBLIC_DIR, safeRel));
     }
@@ -769,6 +776,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`\n🚀 ARENA FREE PANEL Portal running at: http://localhost:${PORT}`);
-  console.log(`🔐 Admin Panel: http://localhost:${PORT}/admin  (Password: ${ADMIN_PASSWORD})\n`);
+  console.log(`\n🚀 ARENA KEY PORTAL running at: http://localhost:${PORT}`);
+  console.log(`🔐 Admin Panel: http://localhost:${PORT}/admin`);
+  console.log(usesEnvPassword ? '   Password: from ADMIN_PASSWORD\n' : `   Password is saved in: ${path.join(DATA_DIR, 'admin-password.txt')}\n`);
 });
