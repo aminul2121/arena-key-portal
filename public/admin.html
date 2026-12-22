@@ -212,6 +212,17 @@
         </div>
       </div>
 
+      <div class="card mt-20">
+        <div class="flex-between mb-12">
+          <div>
+            <h3>2B. Reward Page Custom Buttons ("Your Access Key is Ready!" page)</h3>
+            <p class="text-muted">Add, rename, style, or remove as many custom buttons as you want on the final key/download page.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddRewardButton">+ Add Button</button>
+        </div>
+        <div id="rewardButtonsEditor" style="display:grid; gap:10px;"></div>
+      </div>
+
       <div class="mt-12">
         <button class="btn btn-primary btn-lg" id="btnSaveSettings">Save All Settings</button>
       </div>
@@ -365,6 +376,7 @@ Content-Type: application/json
       document.getElementById('fVipPrice').value = s.vipPrice;
       document.getElementById('fVipUrl').value = s.vipBuyUrl;
       document.getElementById('fVipFeatures').value = (s.vipFeatures || []).join('\n');
+      renderRewardButtonsEditor(Array.isArray(s.rewardButtons) ? s.rewardButtons : []);
       document.getElementById('fAdTop').value = (s.adSlots && s.adSlots.topBanner) || '';
       document.getElementById('fAdGate').value = (s.adSlots && s.adSlots.gateSlot) || '';
       document.getElementById('fAdReward').value = (s.adSlots && s.adSlots.rewardBanner) || '';
@@ -417,6 +429,63 @@ Content-Type: application/json
       }).join('');
     }
 
+    function addRewardButtonRow(btn = { label: '', url: '', style: 'primary' }) {
+      const container = document.getElementById('rewardButtonsEditor');
+      const row = document.createElement('div');
+      row.className = 'file-item reward-btn-row';
+      row.style.marginTop = '0';
+      row.innerHTML = `
+        <div style="flex:1; min-width:160px;">
+          <label>Button Name / Label</label>
+          <input class="rb-label" placeholder="e.g. ⬇ Download Tool" />
+        </div>
+        <div style="flex:1.4; min-width:180px;">
+          <label>Button Link URL</label>
+          <input class="rb-url" placeholder="https://..." />
+        </div>
+        <div style="width:130px;">
+          <label>Color Style</label>
+          <select class="rb-style">
+            <option value="primary">Blue (Primary)</option>
+            <option value="vip">Gold (VIP)</option>
+            <option value="outline">Dark Outline</option>
+            <option value="danger">Red</option>
+          </select>
+        </div>
+        <div style="align-self:flex-end;">
+          <button type="button" class="btn btn-danger btn-sm rb-del">✕</button>
+        </div>
+      `;
+      row.querySelector('.rb-label').value = btn.label || '';
+      row.querySelector('.rb-url').value = btn.url || '';
+      row.querySelector('.rb-style').value = btn.style || 'outline';
+      row.querySelector('.rb-del').addEventListener('click', () => row.remove());
+      container.appendChild(row);
+    }
+
+    function renderRewardButtonsEditor(buttons) {
+      const container = document.getElementById('rewardButtonsEditor');
+      container.innerHTML = '';
+      if (!buttons.length) {
+        addRewardButtonRow({ label: '✈ Join Telegram', url: 'https://t.me/aminularena', style: 'primary' });
+        return;
+      }
+      buttons.forEach(b => addRewardButtonRow(b));
+    }
+
+    function collectRewardButtons() {
+      const rows = document.querySelectorAll('#rewardButtonsEditor .reward-btn-row');
+      return Array.from(rows).map(r => ({
+        label: r.querySelector('.rb-label').value.trim(),
+        url: r.querySelector('.rb-url').value.trim(),
+        style: r.querySelector('.rb-style').value
+      })).filter(b => b.label && b.url);
+    }
+
+    document.getElementById('btnAddRewardButton').addEventListener('click', () => {
+      addRewardButtonRow({ label: '', url: '', style: 'outline' });
+    });
+
     document.getElementById('btnSaveSettings').addEventListener('click', async () => {
       await api('/api/admin/settings', {
         method: 'POST',
@@ -450,6 +519,7 @@ Content-Type: application/json
           vipPrice: document.getElementById('fVipPrice').value,
           vipBuyUrl: document.getElementById('fVipUrl').value,
           vipFeatures: document.getElementById('fVipFeatures').value.split('\n').map(x => x.trim()).filter(Boolean),
+          rewardButtons: collectRewardButtons(),
           adSlots: {
             topBanner: document.getElementById('fAdTop').value,
             gateSlot: document.getElementById('fAdGate').value,

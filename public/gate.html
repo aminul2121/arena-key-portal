@@ -120,6 +120,12 @@
         </div>
       </div>
 
+      <!-- Custom Editable Buttons on Reward Page -->
+      <div id="rewardCustomButtons" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="text-muted mb-12" style="font-size:12px; text-transform:uppercase; letter-spacing:0.6px;">Quick Links &amp; Downloads</div>
+        <div id="rewardButtonsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;"></div>
+      </div>
+
       <!-- Reward Page Ad Slot -->
       <div class="ad-slot mt-20" id="rewardAdSlot">
         <div class="ad-slot-label">Sponsored Banner</div>
@@ -179,6 +185,29 @@
       document.getElementById('brandInitials').textContent = s.brandName.slice(0, 2).toUpperCase();
       injectAdHtml(document.getElementById('gateAdSlot'), s.adSlots && s.adSlots.gateSlot);
       injectAdHtml(document.getElementById('rewardAdSlot'), s.adSlots && s.adSlots.rewardBanner);
+
+      if (s.accentColor) {
+        document.documentElement.style.setProperty('--primary', s.accentColor);
+      }
+
+      const customBtns = Array.isArray(s.rewardButtons) ? s.rewardButtons : [];
+      if (customBtns.length > 0) {
+        const wrap = document.getElementById('rewardCustomButtons');
+        const grid = document.getElementById('rewardButtonsGrid');
+        wrap.style.display = 'block';
+        grid.innerHTML = '';
+        for (const b of customBtns) {
+          const a = document.createElement('a');
+          a.href = b.url;
+          if (/^https?:\/\//i.test(b.url)) {
+            a.target = '_blank';
+            a.rel = 'noopener';
+          }
+          a.className = `btn btn-${b.style || 'outline'}`;
+          a.textContent = b.label;
+          grid.appendChild(a);
+        }
+      }
 
       if (!sessionId) {
         showError('No active verification session. Redirecting to home...');

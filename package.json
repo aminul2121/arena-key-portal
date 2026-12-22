@@ -1,5 +1,5 @@
 {
-  "name": "vaultgate-key-portal",
+  "name": "arena-key-portal",
   "version": "1.0.0",
   "description": "Hybrid Ad-Gated Key System & Protected File Download Portal with Admin Panel",
   "main": "server.js",

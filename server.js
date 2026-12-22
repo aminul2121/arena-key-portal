@@ -46,6 +46,11 @@ const DEFAULT_DB = {
     discordUrl: '',
     discordLabel: 'Discord / Support',
     footerText: '© 2026 ARENA FREE PANEL — All Rights Reserved.',
+    rewardButtons: [
+      { label: '✈ Join Telegram (@aminularena)', url: 'https://t.me/aminularena', style: 'primary' },
+      { label: '⬇ Download Latest Files', url: '/', style: 'outline' },
+      { label: '⚡ Get VIP Key (No Ads)', url: 'https://t.me/aminularena', style: 'vip' }
+    ],
     gateMode: 'hybrid', // 'hybrid' | 'timer' | 'linklocker'
     timerSeconds: 10,
     timerSteps: 1,
@@ -636,6 +641,16 @@ const server = http.createServer(async (req, res) => {
         if (typeof body.discordLabel === 'string') s.discordLabel = body.discordLabel.trim().slice(0, 40);
         if (typeof body.footerText === 'string') s.footerText = body.footerText.trim().slice(0, 160);
         if (Array.isArray(body.vipFeatures)) s.vipFeatures = body.vipFeatures.map(x => String(x).trim()).filter(Boolean).slice(0, 8);
+        if (Array.isArray(body.rewardButtons)) {
+          s.rewardButtons = body.rewardButtons
+            .map(b => ({
+              label: String((b && b.label) || '').trim().slice(0, 60),
+              url: String((b && b.url) || '').trim().slice(0, 400),
+              style: ['primary', 'vip', 'outline', 'danger'].includes(b && b.style) ? b.style : 'outline'
+            }))
+            .filter(b => b.label && b.url)
+            .slice(0, 12);
+        }
         if (['hybrid', 'timer', 'linklocker'].includes(body.gateMode)) s.gateMode = body.gateMode;
         if (body.timerSeconds !== undefined) s.timerSeconds = Math.max(3, Math.min(120, Number(body.timerSeconds) || 10));
         if (body.timerSteps !== undefined) s.timerSteps = Math.max(1, Math.min(3, Number(body.timerSteps) || 1));

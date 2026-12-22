@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: vaultgate-key-portal
+    name: arena-key-portal
     runtime: node
     plan: free
     buildCommand: ""

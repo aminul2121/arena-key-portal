@@ -15,6 +15,23 @@
     "discordUrl": "",
     "discordLabel": "Discord / Support",
     "footerText": "© 2026 ARENA FREE PANEL — All Rights Reserved.",
+    "rewardButtons": [
+      {
+        "label": "✈ Join Telegram (@aminularena)",
+        "url": "https://t.me/aminularena",
+        "style": "primary"
+      },
+      {
+        "label": "⬇ Download Latest Files",
+        "url": "/",
+        "style": "outline"
+      },
+      {
+        "label": "⚡ Get VIP Key (No Ads)",
+        "url": "https://t.me/aminularena",
+        "style": "vip"
+      }
+    ],
     "gateMode": "hybrid",
     "timerSeconds": 10,
     "timerSteps": 1,
@@ -50,7 +67,7 @@
       "sizeLabel": "0.3 KB",
       "description": "Sample protected download package. Upload your real ZIP/EXE/APK in the Admin Panel.",
       "downloads": 0,
-      "createdAt": 1797933246846
+      "createdAt": 1797934334371
     }
   ],
   "keys": [],
