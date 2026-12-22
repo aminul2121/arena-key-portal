@@ -1,11 +1,11 @@
 {
   "settings": {
-    "brandName": "ARENA FREE PANEL",
+    "brandName": "ARENA KEY PORTAL",
     "brandTagline": "Instant Access Keys & Verified Downloads",
     "brandLogoUrl": "",
     "accentColor": "#38bdf8",
     "announcementEnabled": true,
-    "announcementText": "🔥 Welcome to ARENA FREE PANEL! Join @aminularena for daily free keys & updates.",
+    "announcementText": "🔥 Welcome to ARENA KEY PORTAL! Join @aminularena for daily free keys & updates.",
     "keyCardTitle": "Get Free Subscription Key",
     "keyCardDesc": "Complete the quick verification checkpoints below to unlock your free access key.",
     "keyButtonText": "Unlock Free Key →",
@@ -14,7 +14,7 @@
     "youtubeLabel": "YouTube",
     "discordUrl": "",
     "discordLabel": "Discord / Support",
-    "footerText": "© 2026 ARENA FREE PANEL — All Rights Reserved.",
+    "footerText": "© 2026 ARENA KEY PORTAL — All Rights Reserved.",
     "rewardButtons": [
       {
         "label": "✈ Join Telegram (@aminularena)",
@@ -53,9 +53,9 @@
       "Priority Support & Early Updates"
     ],
     "adSlots": {
-      "topBanner": "<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/55eb48a7bab897375875340b08c5de01\"></script>",
-      "gateSlot": "<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/55eb48a7bab897375875340b08c5de01\"></script>",
-      "rewardBanner": "<script>atOptions={'key':'55eb48a7bab897375875340b08c5de01','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/55eb48a7bab897375875340b08c5de01\"></script>"
+      "topBanner": "<script>atOptions={'key':'2da062ed8ca1d2aadcf87f6256a50531','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/2da062ed8ca1d2aadcf87f6256a50531\"></script>",
+      "gateSlot": "<script>atOptions={'key':'2da062ed8ca1d2aadcf87f6256a50531','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/2da062ed8ca1d2aadcf87f6256a50531\"></script>",
+      "rewardBanner": "<script>atOptions={'key':'2da062ed8ca1d2aadcf87f6256a50531','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/2da062ed8ca1d2aadcf87f6256a50531\"></script>"
     }
   },
   "files": [
